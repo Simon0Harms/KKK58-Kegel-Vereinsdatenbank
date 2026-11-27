@@ -2,6 +2,11 @@
 # Update der KKk58 Vereinsdatenbank. Als root ausführen.
 #   kkk58-update            # neuester Commit des Branches (Standard: main)
 #   kkk58-update <ref>      # bestimmter Tag/Commit/Branch
+#   kkk58-update --no-os    # ohne Betriebssystem-Update (auch: KKK_OS_UPDATE=0)
+#
+# Zuerst wird das Betriebssystem aktualisiert (apt-get update + upgrade + autoremove,
+# Konfigurationsdateien bleiben bei Konflikten wie sie sind). Schlägt das fehl, gibt es
+# eine Warnung und das App-Update läuft trotzdem.
 #
 # Ablauf: git-Checkout in $KKK_SRC (Standard /opt/kkk58-src, wird beim ersten Lauf
 # angelegt) -> Inhalt von kkk58/ nach $KKK_DIR (Standard /opt/kkk58) übertragen.
@@ -16,13 +21,40 @@ REPO=${KKK_REPO:-https://github.com/Simon0Harms/KKK58-Kegel-Vereinsdatenbank.git
 SVC=kkk58
 SIDECAR=kkk58-matrix-sync
 SVC_USER=kkk58
-REF=${1:-}
+OS_UPDATE=${KKK_OS_UPDATE:-1}
+REF=""
+for a in "$@"; do
+  case "$a" in
+    --no-os) OS_UPDATE=0 ;;
+    -*) echo "!! Unbekannte Option: $a" >&2; exit 2 ;;
+    *) REF=$a ;;
+  esac
+done
 KEEP=10
 
 die() { echo "!! $*" >&2; exit 1; }
 [ "$(id -u)" -eq 0 ] || die "Bitte als root ausführen."
 for c in git curl tar; do command -v "$c" >/dev/null || die "'$c' fehlt (apt install $c)."; done
 [ -f "$APP_DIR/server.js" ] || die "$APP_DIR/server.js nicht gefunden – ist KKk58 dort installiert? (KKK_DIR setzen)"
+
+# --- Betriebssystem aktualisieren (Debian/Ubuntu im LXC) ---
+OS_CHANGED=0
+if [ "$OS_UPDATE" = 1 ] && command -v apt-get >/dev/null; then
+  echo ">> Betriebssystem-Update (apt)…"
+  before=$(dpkg-query -W -f='${Package} ${Version}\n' 2>/dev/null | md5sum)
+  export DEBIAN_FRONTEND=noninteractive
+  APT_OPTS=(-y -q -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold -o DPkg::Lock::Timeout=120)
+  if apt-get -q update && apt-get "${APT_OPTS[@]}" upgrade && apt-get "${APT_OPTS[@]}" autoremove; then
+    apt-get -q clean
+    [ "$before" != "$(dpkg-query -W -f='${Package} ${Version}\n' 2>/dev/null | md5sum)" ] && OS_CHANGED=1
+    [ "$OS_CHANGED" = 1 ] && echo ">> Systempakete aktualisiert" || echo ">> Systempakete bereits aktuell"
+  else
+    echo "!! Betriebssystem-Update fehlgeschlagen – App-Update läuft trotzdem weiter" >&2
+  fi
+  [ -f /var/run/reboot-required ] && echo ">> Hinweis: Neustart des Containers empfohlen (/var/run/reboot-required)"
+elif [ "$OS_UPDATE" = 1 ]; then
+  echo ">> Kein apt-get gefunden – Betriebssystem-Update übersprungen"
+fi
 
 GIT="git -c safe.directory=$SRC_DIR -C $SRC_DIR"
 STAMP=$(date +%Y%m%d-%H%M%S)
@@ -72,7 +104,17 @@ else
   $GIT pull -q --ff-only origin "$BRANCH"
 fi
 NEW=$($GIT rev-parse HEAD)
-if [ "$OLD" = "$NEW" ]; then echo ">> Bereits aktuell ($($GIT describe --always --tags))"; exit 0; fi
+if [ "$OLD" = "$NEW" ]; then
+  echo ">> App bereits aktuell ($($GIT describe --always --tags))"
+  # Systempakete (z. B. nodejs) geändert: Dienst neu starten, damit er sie nutzt
+  if [ "$OS_CHANGED" = 1 ] && systemctl is-active -q "$SVC"; then
+    echo ">> Neustart $SVC wegen Systemupdate…"
+    systemctl restart "$SVC"
+    health || die "$SVC antwortet nach dem Systemupdate nicht unter $HEALTH_URL (journalctl -u $SVC)"
+    systemctl is-active -q "$SIDECAR" && systemctl restart "$SIDECAR"
+  fi
+  exit 0
+fi
 
 # --- Sicherung: Code + Daten + Konfiguration ---
 install -d -m 700 "$APP_DIR/backup"
@@ -119,8 +161,8 @@ systemctl restart "$SVC"
 if health; then
   echo "$NEW" > "$STATE"
   [ -f "$APP_DIR/update.sh" ] && install -m 755 "$APP_DIR/update.sh" /usr/local/bin/kkk58-update
-  if systemctl is-active -q "$SIDECAR" && changed kkk58/matrix-backup; then
-    echo ">> Matrix-Sidecar geändert – Neustart $SIDECAR"
+  if systemctl is-active -q "$SIDECAR" && { changed kkk58/matrix-backup || [ "$OS_CHANGED" = 1 ]; }; then
+    echo ">> Matrix-Sidecar oder Systempakete geändert – Neustart $SIDECAR"
     systemctl restart "$SIDECAR"
   fi
   if changed kkk58/kkk58.env.example kkk58/matrix-backup/env.example; then

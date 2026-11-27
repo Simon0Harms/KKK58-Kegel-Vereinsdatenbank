@@ -240,10 +240,17 @@ Danach genügt:
 ```bash
 kkk58-update                # neuester Stand von main
 kkk58-update <tag|commit>   # bestimmter Stand (auch zum Zurückgehen)
+kkk58-update --no-os        # ohne Betriebssystem-Update (oder KKK_OS_UPDATE=0)
 ```
 
 Ablauf:
 
+0. **Betriebssystem-Update** des Containers: `apt-get update`, `upgrade` und `autoremove`
+   (nicht interaktiv, geänderte Konfigurationsdateien bleiben erhalten; wartet bis 2 min auf
+   eine apt-Sperre). Ein Fehler hier bricht das App-Update nicht ab. Ist die App schon aktuell,
+   wurden aber Pakete erneuert (z. B. `nodejs`), startet das Skript `kkk58` (und ggf. den
+   Matrix-Sidecar) neu und prüft die Erreichbarkeit. Steht ein Neustart des Containers an
+   (`/var/run/reboot-required`), gibt es einen Hinweis.
 1. Sicherung von Code, `data/` und Env-Dateien nach `/opt/kkk58/backup/kkk58-<zeit>.tar.gz`
    (die letzten 10 bleiben erhalten).
 2. Neuen Stand übertragen; im Repo gelöschte Dateien werden auch im Ziel entfernt.
