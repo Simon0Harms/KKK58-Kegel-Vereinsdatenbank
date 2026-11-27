@@ -558,24 +558,91 @@ danach frei editierbar. Speicherung als `develop`/`seqDevelop` in `data/db.json`
 laufen über die Live-Sync-Operationen `addDevelop` / `updateDevelop` / `removeDevelop` und
 erscheinen sofort bei allen angemeldeten Mitgliedern.
 
-## Abstimmungen (Ja/Nein)
+## Abstimmungen (Ja/Nein oder Auswahl)
 
-Der Reiter **„Abstimmungen"** bietet einfache **Ja/Nein-Umfragen** – z. B. „Wer kommt mit zur
-Kegelfahrt?".
+Der Reiter **„Abstimmungen"** bietet zwei Arten:
+
+- **Ja/Nein** – z. B. „Wer kommt mit zur Kegelfahrt?".
+- **Auswahl aus mehreren Möglichkeiten** – 2–31 Antwortmöglichkeiten (eine pro Zeile, je max.
+  80 Zeichen), wahlweise **Mehrfachauswahl** (alles Passende ankreuzen; auch „nichts passt" ist
+  eine gültige Stimme) oder **Einfachauswahl** (genau eine). Die Option mit den meisten Stimmen
+  ist mit ★ markiert – passend zur Terminfindung.
+
+**Wochenenden einfügen:** Im Erstellen-Dialog fügt „Wochenenden einfügen" alle Wochenenden des
+gewählten Monats als Antwortmöglichkeiten ein, wahlweise **Fr–So** oder **Sa–So**. Ein Wochenende
+zählt zu dem Monat, in dem sein Samstag liegt; die Zeilen lassen sich danach frei bearbeiten.
+Beispiel September 2027 (Fr–So): `Fr 03.09. – So 05.09.2027`, `Fr 10.09. – So 12.09.2027`,
+`Fr 17.09. – So 19.09.2027`, `Fr 24.09. – So 26.09.2027`.
 
 - **Erstellen:** Jedes angemeldete Konto kann eine Abstimmung starten und dabei die **Laufzeit**
   festlegen (1–4 Wochen als Vorgabe oder ein frei gewähltes **Enddatum**). Nach Ablauf sind keine
   Stimmen mehr möglich.
-- **Abstimmen:** Jedes Konto hat **eine Stimme** (Ja/Nein), bis zum Ende **änderbar**.
-  Stimmberechtigt sind **alle Login-Konten**; die Einzelstimmen sind **offen sichtbar** (man sieht
-  namentlich, wer mit Ja, Nein oder noch gar nicht gestimmt hat) – bewusst so, damit man bei der
-  Kegelfahrt-Abfrage weiß, wer mitkommt.
+- **Abstimmen:** Jedes Konto hat **eine Stimme**, bis zum Ende **änderbar** (bei Auswahl:
+  ankreuzen, dann „Stimme speichern"). Stimmberechtigt sind **alle Login-Konten**; die
+  Einzelstimmen sind **offen sichtbar** (man sieht namentlich, wer was oder noch gar nicht
+  gestimmt hat) – bewusst so, damit man bei der Kegelfahrt-Abfrage weiß, wer wann kann.
 - **Beenden/Löschen:** Frühzeitig beenden oder löschen darf **der Ersteller** oder ein Konto mit
   **Verwaltungsrecht** (Admin/Kassenwart/Mitglied).
 
+### Gast-Link (Teilnahme ohne Konto)
+
+- Beim Erstellen (Haken „Gast-Link") oder später per **„Gast-Link erzeugen"** bekommt eine
+  Abstimmung einen öffentlichen Link `…/kkk58/?poll=<token>` (144 Bit Zufall). Alle angemeldeten
+  Mitglieder sehen ihn in der Karte und können ihn kopieren und weitergeben; die
+  Matrix-Ankündigung enthält ihn ebenfalls (sofern `KKK_PUBLIC_URL` gesetzt ist).
+- Wer den Link **ohne Login** öffnet, sieht nur diese eine Abstimmung, trägt seinen **Namen** ein
+  und stimmt ab. Gaststimmen erscheinen überall mit „(Gast)" und laufen live zu den Mitgliedern.
+- **Ändern:** Beim ersten Abstimmen bekommt der Browser ein Geheimnis (localStorage); damit kann
+  derselbe Browser seine Stimme bis zum Ende ändern. Gespeichert wird nur ein HMAC davon. Ein
+  Gastname ist je Abstimmung eindeutig (Groß/Klein egal) – sonst kommt ein Hinweis.
+- **Moderation:** Ersteller und Konten mit Verwaltungsrecht können Gaststimmen entfernen (×
+  hinter dem Namen unter „Gaststimmen"), z. B. Spaß-Einträge oder doppelte Stimmen von Personen,
+  die inzwischen ein Konto haben.
+- **Abschalten:** „Gast-Link deaktivieren" macht den Link sofort ungültig (abgegebene
+  Gaststimmen bleiben). Erneutes Erzeugen liefert einen **neuen** Link.
+- **Was Gäste sehen:** Frage, Optionen, Zählstand und die Namen aller, die **schon abgestimmt**
+  haben (wie bei Doodle) – Konten mit zugeordneter Stamm-Person mit deren Namen, Konten ohne
+  Person nur als „Mitglied". Benutzernamen, Konto-IDs und wer noch nicht abgestimmt hat, bleiben
+  intern.
+- **Missbrauchsschutz:** max. 100 Gaststimmen je Abstimmung; je IP höchstens 10 Gaststimmen in
+  30 s (mehrere Gäste im selben WLAN funktionieren); Namen 2–40 Zeichen ohne Steuer-/Bidi-Zeichen;
+  zustandsändernde Aufrufe verlangen wie überall `X-Requested-With: fetch`.
+- Angemeldete Mitglieder, die den Gast-Link öffnen, landen direkt bei der Abstimmung in der App
+  (auch nach „Anmelden" auf der Gast-Seite).
+
+### Werbung für ein eigenes Konto & Zugangsanfragen
+
+Unter der Gast-Abstimmung wirbt ein Kasten für ein eigenes Konto (Vorteile, Ablauf per
+Einladungslink) mit zwei Knöpfen:
+
+- **„Schon ein Konto? Anmelden"** → Login, danach direkt zur Abstimmung.
+- **„Konto anfragen"** → Name (vorbefüllt) und optional ein Kontakt (Handy, E-Mail oder
+  Matrix-ID). Die Anfrage erscheint im Panel **„Login-Konten verwalten"** (nur mit
+  Verwaltungsrecht) samt Kontakt und Abstimmung; **Admins mit verknüpftem Matrix-Chat** bekommen
+  zusätzlich eine private Nachricht. **„Konto anlegen"** füllt das Anlege-Formular vor
+  (Benutzernamen-Vorschlag, bei gleichem Namen die Stamm-Person); nach dem Anlegen verschwindet
+  die Anfrage automatisch und die Einladung (Link/QR) erscheint wie gewohnt. **„Verwerfen"**
+  löscht sie.
+- Grenzen: höchstens 30 offene Anfragen; derselbe Name aktualisiert die bestehende Anfrage; je
+  IP 3 Anfragen pro Minute; nur mit gültigem Gast-Link. Anfragen stehen nicht im bereinigten
+  JSON-Export (nur in der Voll-Sicherung für Admins).
+
+Endpunkte ohne Login (alle `POST` mit `X-Requested-With: fetch`):
+
+| Methode | Pfad | Zweck |
+| --- | --- | --- |
+| GET | `/api/public/poll?token=…` | öffentliche Sicht einer Abstimmung |
+| POST | `/api/public/poll/vote` | `{token, name, choice, guest?}` – `choice`: `"yes"`/`"no"` bzw. Liste von Options-IDs; Antwort enthält das Gast-Geheimnis |
+| POST | `/api/public/access-request` | `{token, name, contact?}` |
+
+Mit Verwaltungsrecht: `GET /api/users` liefert zusätzlich `requests`,
+`DELETE /api/access-requests/:id` verwirft eine Anfrage, `POST /api/users` akzeptiert `requestId`.
+
 ### Matrix-Ankündigung & wöchentliche Erinnerung
 
-- Beim **Erstellen** wird die Abstimmung im **zentralen Vereinsraum** angekündigt.
+- Beim **Erstellen** wird die Abstimmung im **zentralen Vereinsraum** angekündigt (bei
+  Auswahl-Abstimmungen mit allen Antwortmöglichkeiten, mit Gast-Link zusätzlich mit dem Link für
+  Personen ohne Konto).
 - **Wöchentlich** erinnert der Server, solange die Abstimmung läuft und **noch nicht alle**
   abgestimmt haben: einmal in den **Vereinsraum** (mit den noch offenen Namen) und zusätzlich
   **privat** in den verknüpften Matrix-Raum jedes noch offenen Kontos.
@@ -594,9 +661,14 @@ Abstimmung selbst funktioniert aber weiter. Enthält eine Nachricht einen Link z
    `#alias:server`) in `/opt/kkk58/kkk58.env` setzen; dann adressiert die App den Raum
    direkt (funktioniert auch mit einem älteren Sidecar).
 
-Speicherung als `polls`/`seqPolls` in `data/db.json` (Stimmen je `userId`); Änderungen laufen über
-die Live-Sync-Operationen `addPoll` / `votePoll` / `closePoll` / `removePoll` und erscheinen sofort
-bei allen angemeldeten Mitgliedern.
+Speicherung als `polls`/`seqPolls` in `data/db.json`: je Abstimmung `kind` (`yesno`/`multi`),
+`options` (`[{id, label}]`), `multiple`, `publicToken` (oder `null`), Stimmen je `userId`
+(`"yes"`/`"no"` bzw. Liste von Options-IDs) und Gaststimmen `guests` (`{<HMAC>: {name, choice, at}}`);
+Zugangsanfragen als `accessRequests`/`seqAccessReq`. Bestehende Abstimmungen werden beim Start
+automatisch als `yesno` übernommen. Änderungen laufen über die Live-Sync-Operationen `addPoll` /
+`votePoll` / `setPollPublic` / `removePollGuest` / `closePoll` / `removePoll` und erscheinen sofort
+bei allen angemeldeten Mitgliedern; Gaststimmen werden ebenfalls live verteilt und im
+Änderungsverlauf als „Name (Gast)" protokolliert.
 
 ## Matrix-Raum (Unterseite)
 

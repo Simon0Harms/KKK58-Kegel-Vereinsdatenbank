@@ -101,7 +101,7 @@ function emptySheet() {
   return { event: '', date: '', placeId: null, bahnen: ['bohle'], lanes: { bohle: true, schere: false }, priceNK: 1, pricePump: 0.1,
     pumpen: '', note: '', seq: 0, players: [], updatedBy: '', updatedAt: 0 };
 }
-let db = { users: [], seqUser: 0, roster: [], seqRoster: 0, places: [], seqPlaces: 0, sheet: emptySheet(), archive: [], seqArchive: 0, prizes: [], seqPrizes: 0, trips: [], seqTrips: 0, develop: [], seqDevelop: 0, events: [], seqEvents: 0, polls: [], seqPolls: 0, log: [], invites: [], magic: [], ledger: [], seqLedger: 0, cashSettings: { duesCent: 2000, absenceCent: 100, expenseCent: 3500, duesStartMonth: null }, lastBahnen: null, sf: null, sfArchive: [], seqSf: 0, version: 0 };
+let db = { users: [], seqUser: 0, roster: [], seqRoster: 0, places: [], seqPlaces: 0, sheet: emptySheet(), archive: [], seqArchive: 0, prizes: [], seqPrizes: 0, trips: [], seqTrips: 0, develop: [], seqDevelop: 0, events: [], seqEvents: 0, polls: [], seqPolls: 0, accessRequests: [], seqAccessReq: 0, log: [], invites: [], magic: [], ledger: [], seqLedger: 0, cashSettings: { duesCent: 2000, absenceCent: 100, expenseCent: 3500, duesStartMonth: null }, lastBahnen: null, sf: null, sfArchive: [], seqSf: 0, version: 0 };
 const LOG_MAX = 400;
 
 // ---------- Kegelorte (Spielorte) ----------
@@ -515,6 +515,8 @@ function loadDb() {
     db.seqEvents = j.seqEvents || db.events.reduce((m, e) => Math.max(m, e.id), 0);
     db.polls = Array.isArray(j.polls) ? j.polls.map(normPoll).filter(Boolean) : [];
     db.seqPolls = j.seqPolls || db.polls.reduce((m, p) => Math.max(m, p.id), 0);
+    db.accessRequests = Array.isArray(j.accessRequests) ? j.accessRequests.map(normAccessReq).filter(Boolean).slice(-ACCESS_REQ_MAX) : [];
+    db.seqAccessReq = j.seqAccessReq || db.accessRequests.reduce((m, r) => Math.max(m, r.id), 0);
     db.log = Array.isArray(j.log) ? j.log.slice(-LOG_MAX) : [];
     const nowL = Date.now();
     db.invites = Array.isArray(j.invites) ? j.invites.filter(x => x && !x.used && x.expires > nowL) : [];
@@ -746,39 +748,126 @@ function publicBase(req) {
   const host = (String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim());
   return proto + '://' + host + BASE;
 }
-// einfache Ratenbegrenzung je Schlüssel (Matrix-Aktionen): min. Abstand zwischen zwei Aktionen
+// einfache Ratenbegrenzung je Schlüssel (Matrix-Aktionen, öffentliche Gast-Endpunkte):
+// min. Abstand zwischen zwei Aktionen. Alte Einträge werden ab einer Größe aufgeräumt,
+// damit die Map bei vielen verschiedenen IPs nicht unbegrenzt wächst.
 const matrixRate = new Map();
-function mRateHit(key, minMs) { const now = Date.now(); const t = matrixRate.get(key) || 0; if (now - t < minMs) return true; matrixRate.set(key, now); return false; }
+function mRateHit(key, minMs) {
+  const now = Date.now();
+  if (matrixRate.size > 5000) for (const [k, t] of matrixRate) if (now - t > 3600e3) matrixRate.delete(k);
+  const t = matrixRate.get(key) || 0; if (now - t < minMs) return true; matrixRate.set(key, now); return false;
+}
+// Fenster-Limit je Schlüssel: höchstens max Aktionen je windowMs. Erlaubt kurze Schübe – z. B.
+// mehrere Gäste im selben WLAN (gleiche öffentliche IP), die beim Kegeln gleichzeitig abstimmen.
+const rateWin = new Map();
+function rateWindowHit(key, max, windowMs) {
+  const now = Date.now();
+  if (rateWin.size > 5000) for (const [k, w] of rateWin) if (now - w.since > 3600e3) rateWin.delete(k);
+  let w = rateWin.get(key);
+  if (!w || now - w.since > windowMs) { w = { n: 0, since: now }; rateWin.set(key, w); }
+  if (w.n >= max) return true;
+  w.n++; return false;
+}
 function personNameOf(user) { if (!user || user.rosterId == null) return null; const r = db.roster.find(x => x.id === user.rosterId); return r ? r.name : null; }
 
-// ---------- Abstimmungen (Ja/Nein) ----------
-// Ein Poll: Frage, Ersteller, Ablaufzeitpunkt (der Ersteller legt die Laufzeit fest),
-// Stimmen je Login-Konto (userId -> 'yes'|'no'). Stimmberechtigt sind alle Login-Konten;
-// die Einzelstimmen sind offen sichtbar (passend zur Kegelfahrt-Abfrage).
-const POLL_Q_MAX = 200;
+// ---------- Abstimmungen (Ja/Nein oder Auswahl) ----------
+// Ein Poll: Frage, Ersteller, Ablaufzeitpunkt (der Ersteller legt die Laufzeit fest).
+// Art 'yesno': Stimme je Login-Konto 'yes'|'no'.
+// Art 'multi': Antwortoptionen (z. B. Termine); Stimme = Liste gewählter Options-IDs. Bei
+//   multiple=true sind beliebig viele Optionen wählbar (auch keine = „passt nichts"),
+//   sonst genau eine.
+// Stimmberechtigt sind alle Login-Konten; die Einzelstimmen sind offen sichtbar.
+// Optional gibt es einen öffentlichen Link (publicToken): darüber können auch Gäste ohne
+// Konto mit Namen abstimmen. Gäste erhalten beim ersten Abstimmen ein Geheimnis, mit dem
+// ihr Browser die eigene Stimme später ändern kann; gespeichert wird nur dessen HMAC
+// (= Schlüssel in p.guests). Ein Gastname ist je Abstimmung eindeutig.
+const POLL_Q_MAX = 200, POLL_OPT_MAX = 31, POLL_OPT_LEN = 80, POLL_GUEST_MAX = 100, POLL_GUEST_NAME = 40, POLL_GUEST_NAME_MIN = 2;
+// Steuer-, Null-Breite- und Bidi-Steuerzeichen (verhindern unsichtbare/umgedrehte Namen)
+const CTRL_RE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g;
+function normGuestName(v) { return String(v == null ? '' : v).replace(CTRL_RE, '').replace(/\s+/g, ' ').trim().slice(0, POLL_GUEST_NAME); }
+// Vergleichsschlüssel für Namen (Groß/Klein und Unicode-Varianten egal)
+function nameKey(s) { return String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim(); }
 function normPollChoice(v) { return v === 'yes' || v === 'no' ? v : null; }
+// Stimme passend zur Poll-Art normieren; null = ungültig
+function normPollVote(p, v) {
+  if (p.kind !== 'multi') return normPollChoice(v);
+  if (!Array.isArray(v)) return null;
+  const ids = new Set(p.options.map(o => o.id)), nums = v.map(Number);
+  if (nums.some(x => !ids.has(x))) return null; // unbekannte Option => ungültig (nicht still „nichts passt")
+  const out = [...new Set(nums)].sort((a, b) => a - b);
+  if (!p.multiple && out.length !== 1) return null;
+  return out;
+}
 function pollIsClosed(p) { return Date.now() > p.closesAt; }
 // Ablauf aus einem Enddatum (JJJJ-MM-TT) = Ende dieses Tages (lokale Zeit) in ms
 function pollClosesFromDate(dateStr) { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) return null; const [y, m, d] = dateStr.split('-').map(Number); const dt = new Date(y, m - 1, d, 23, 59, 59, 999); return isNaN(dt.getTime()) ? null : dt.getTime(); }
+function normPollOptions(list) {
+  if (!Array.isArray(list)) return [];
+  const out = []; const seen = new Set();
+  for (const o of list) {
+    const label = String((o && typeof o === 'object') ? o.label : o || '').trim().slice(0, POLL_OPT_LEN);
+    if (!label || seen.has(label)) continue; seen.add(label);
+    const id = (o && typeof o === 'object' && Number.isInteger(Number(o.id)) && o.id != null) ? Number(o.id) : out.length + 1;
+    out.push({ id, label });
+    if (out.length >= POLL_OPT_MAX) break;
+  }
+  return out;
+}
 function normPoll(src) {
   if (!src || src.id == null) return null;
   const closesAt = Number(src.closesAt); if (!Number.isFinite(closesAt)) return null;
-  const votes = {};
-  if (src.votes && typeof src.votes === 'object') for (const k of Object.keys(src.votes)) { const c = normPollChoice(src.votes[k]); if (c) votes[String(k)] = c; }
-  return { id: Number(src.id), question: String(src.question || '').slice(0, POLL_Q_MAX), createdBy: String(src.createdBy || ''),
+  const kind = src.kind === 'multi' ? 'multi' : 'yesno';
+  const p = { id: Number(src.id), kind, question: String(src.question || '').slice(0, POLL_Q_MAX), createdBy: String(src.createdBy || ''),
     createdByPerson: src.createdByPerson != null ? String(src.createdByPerson) : null, createdAt: Number(src.createdAt) || 0,
-    closesAt, votes, lastReminderAt: Number(src.lastReminderAt) || 0 };
+    options: kind === 'multi' ? normPollOptions(src.options) : [], multiple: kind === 'multi' ? src.multiple !== false : false,
+    publicToken: typeof src.publicToken === 'string' && src.publicToken ? src.publicToken : null,
+    closesAt, votes: {}, guests: {}, lastReminderAt: Number(src.lastReminderAt) || 0 };
+  if (kind === 'multi' && p.options.length < 2) return null;
+  if (src.votes && typeof src.votes === 'object') for (const k of Object.keys(src.votes)) { const c = normPollVote(p, src.votes[k]); if (c != null) p.votes[String(k)] = c; }
+  if (src.guests && typeof src.guests === 'object') for (const k of Object.keys(src.guests)) {
+    const g = src.guests[k]; if (!g || !/^[0-9a-f]{64}$/.test(k)) continue; const c = normPollVote(p, g.choice); const name = normGuestName(g.name);
+    if (c != null && name) p.guests[k] = { name, choice: c, at: Number(g.at) || 0 };
+  }
+  return p;
 }
-// Öffentliche Sicht eines Polls für die Clients: Zählstand + namentliche Stimmen aller Konten.
-function pollView(p) {
-  const voters = db.users.map(u => ({ userId: u.id, name: personNameOf(u) || u.username, choice: p.votes[String(u.id)] || null }));
-  let yes = 0, no = 0, open = 0;
-  voters.forEach(v => { if (v.choice === 'yes') yes++; else if (v.choice === 'no') no++; else open++; });
-  return { id: p.id, question: p.question, createdBy: p.createdBy, createdByPerson: p.createdByPerson, createdAt: p.createdAt,
-    closesAt: p.closesAt, closed: pollIsClosed(p), counts: { yes, no, open, total: voters.length }, voters };
+// Sicht eines Polls für die Clients: Zählstand + namentliche Stimmen aller Konten und Gäste.
+// pub === true: Sicht für den öffentlichen Gast-Link. Sie enthält nur Konten, die schon
+// abgestimmt haben, zeigt dort nie Benutzernamen (ohne zugeordnete Person: „Mitglied") und
+// lässt Konto-IDs, Ersteller-Konto, Link-Token und Gast-Schlüssel weg.
+// Achtung: nicht direkt an Array.map übergeben (der Index wäre sonst das zweite Argument).
+function pollView(p, pub) {
+  pub = pub === true;
+  const voters = [];
+  for (const u of db.users) {
+    const c = p.votes[String(u.id)], choice = c != null ? c : null;
+    if (!pub) voters.push({ userId: u.id, name: personNameOf(u) || u.username, choice });
+    else if (choice != null) voters.push({ name: personNameOf(u) || 'Mitglied', choice });
+  }
+  const guests = Object.keys(p.guests).sort((a, b) => p.guests[a].at - p.guests[b].at)
+    .map(k => { const g = p.guests[k]; return pub ? { name: g.name, choice: g.choice } : { gid: k, name: g.name, choice: g.choice }; });
+  const all = voters.concat(guests).filter(v => v.choice != null);
+  const open = db.users.filter(u => p.votes[String(u.id)] == null).length;
+  const counts = { open, members: db.users.length, guests: guests.length, voted: all.length, total: db.users.length + guests.length };
+  if (p.kind === 'multi') {
+    counts.options = {}; p.options.forEach(o => { counts.options[o.id] = 0; });
+    counts.none = 0;
+    all.forEach(v => { if (Array.isArray(v.choice)) { if (!v.choice.length) counts.none++; v.choice.forEach(id => { if (id in counts.options) counts.options[id]++; }); } });
+  } else {
+    counts.yes = all.filter(v => v.choice === 'yes').length; counts.no = all.filter(v => v.choice === 'no').length;
+  }
+  const v = { id: p.id, kind: p.kind, question: p.question, options: p.options, multiple: p.multiple,
+    createdByPerson: p.createdByPerson || null, createdAt: p.createdAt,
+    closesAt: p.closesAt, closed: pollIsClosed(p), isPublic: !!p.publicToken, counts, voters, guests };
+  if (!pub) { v.createdBy = p.createdBy; v.publicToken = p.publicToken; }
+  return v;
 }
+// Gast-Schlüssel (HMAC des Browser-Geheimnisses) zu einer Abstimmung
+function pollGuestKey(p, secret) { return hmacHex('pollguest:' + p.id + ':' + secret); }
 function fmtDateMs(ms) { const d = new Date(ms); const z = n => String(n).padStart(2, '0'); return z(d.getDate()) + '.' + z(d.getMonth() + 1) + '.' + d.getFullYear(); }
 function pollLink() { return PUBLIC_URL ? PUBLIC_URL + '/' : null; }
+function pollPublicLink(p) { return (PUBLIC_URL && p.publicToken) ? PUBLIC_URL + '/?poll=' + encodeURIComponent(p.publicToken) : null; }
+function findPublicPoll(token) { const t = String(token || ''); if (!t) return null; return db.polls.find(p => p.publicToken && p.publicToken === t) || null; }
+function pollHowTo(p) { return p.kind === 'multi' ? (p.multiple ? 'Bitte alle passenden Optionen ankreuzen.' : 'Bitte eine Option wählen.') : 'Bitte mit Ja oder Nein abstimmen.'; }
 // Zielraum für die Vereins-Ankündigung: entweder eine konfigurierte Raum-ID oder der Sentinel,
 // den der Sidecar durch seinen KKK_MATRIX_ROOM ersetzt.
 function clubRoom() { return validRoom(CLUB_ROOM_ENV) || '__club__'; }
@@ -841,7 +930,9 @@ function feedItem(o) {
 }
 function announcePoll(p) {
   const link = pollLink();
-  enqueueMatrix(clubRoom(), '🎳 KKk58 – Neue Abstimmung\n„' + p.question + '"\nLäuft bis ' + fmtDateMs(p.closesAt) + '. Bitte mit Ja oder Nein abstimmen.' + (link ? ('\n' + link) : ''));
+  const opts = p.kind === 'multi' ? ('\n' + p.options.map(o => '• ' + o.label).join('\n')) : '';
+  const pub = pollPublicLink(p);
+  enqueueMatrix(clubRoom(), '🎳 KKk58 – Neue Abstimmung\n„' + p.question + '"' + opts + '\nLäuft bis ' + fmtDateMs(p.closesAt) + '. ' + pollHowTo(p) + (link ? ('\n' + link) : '') + (pub ? ('\nOhne Konto (z. B. für Gäste): ' + pub) : ''));
 }
 function pollNonVoters(p) { return db.users.filter(u => !(String(u.id) in p.votes)); }
 // Wöchentliche Erinnerung an offene Abstimmungen: in den Vereinsraum (mit offenen Namen)
@@ -859,12 +950,37 @@ function sendPollReminders() {
     enqueueMatrix(clubRoom(), '🎳 KKk58 – Erinnerung Abstimmung\n„' + p.question + '" (läuft bis ' + fmtDateMs(p.closesAt) + ')\nEs fehlen noch: ' + names.join(', ') + (link ? ('\n' + link) : ''));
     for (const u of missing) {
       if (u.matrix && u.matrix.verified && u.matrix.roomId) {
-        enqueueMatrix(u.matrix.roomId, '🎳 KKk58 – Erinnerung\nDu hast noch nicht abgestimmt: „' + p.question + '" (bis ' + fmtDateMs(p.closesAt) + ').' + (link ? ('\nBitte Ja oder Nein abgeben: ' + link) : ''));
+        enqueueMatrix(u.matrix.roomId, '🎳 KKk58 – Erinnerung\nDu hast noch nicht abgestimmt: „' + p.question + '" (bis ' + fmtDateMs(p.closesAt) + ').' + (link ? ('\n' + pollHowTo(p) + ' ' + link) : ''));
       }
     }
     p.lastReminderAt = now; changed = true;
   }
   if (changed) flushDb();
+}
+function pollChoiceText(pv, c) {
+  if (Array.isArray(c)) { if (!c.length) return 'nichts passt'; const opts = (pv && pv.options) || []; return c.map(id => { const o = opts.find(x => x.id === id); return o ? o.label : '#' + id; }).join(', '); }
+  return c === 'yes' ? 'Ja' : c === 'no' ? 'Nein' : '';
+}
+
+// ---------- Zugangsanfragen (Werbung auf der Gast-Seite) ----------
+// Wer über einen Gast-Link abstimmt, kann dort ein eigenes Konto anfragen. Die Anfrage landet im
+// Panel „Login-Konten verwalten" (nur Konten mit Verwaltungsrecht sehen sie); Admins mit
+// verknüpftem Matrix-Chat bekommen zusätzlich eine private Nachricht. Angelegt wird das Konto
+// wie gewohnt per Einmal-Link; mit requestId beim Anlegen verschwindet die Anfrage automatisch.
+const ACCESS_REQ_MAX = 30, ACCESS_CONTACT_MAX = 100;
+function normAccessContact(v) { return String(v == null ? '' : v).replace(CTRL_RE, '').replace(/\s+/g, ' ').trim().slice(0, ACCESS_CONTACT_MAX); }
+function normAccessReq(r) {
+  if (!r || r.id == null || !Number.isFinite(Number(r.id))) return null;
+  const name = normGuestName(r.name); if (!name) return null;
+  return { id: Number(r.id), name, contact: normAccessContact(r.contact), pollId: r.pollId != null ? Number(r.pollId) : null,
+    pollQuestion: String(r.pollQuestion || '').slice(0, POLL_Q_MAX), at: Number(r.at) || 0 };
+}
+function accessReqView(r) { return { id: r.id, name: r.name, contact: r.contact, pollQuestion: r.pollQuestion, at: r.at }; }
+function notifyAdminsAccessReq(r) {
+  const link = pollLink();
+  const text = '🎳 KKk58 – Zugangsanfrage\n' + r.name + ' möchte ein eigenes Konto' + (r.pollQuestion ? ' (über die Abstimmung ' + quoteDe(r.pollQuestion) + ')' : '') + '.'
+    + (r.contact ? '\nKontakt: ' + r.contact : '') + '\nAnlegen in der App unter „Login-Konten verwalten".' + (link ? '\n' + link : '');
+  for (const u of db.users) if (u.role === 'admin' && u.matrix && u.matrix.verified && u.matrix.roomId) enqueueMatrix(u.matrix.roomId, text);
 }
 function labelKey(k) { return k === 'c9' ? '9' : k === 'cK' ? 'Kränze' : k === 'cP' ? 'Pumpen' : k; }
 function pNameById(id) { const p = db.sheet.players.find(x => x.id === id); return p ? (p.name || '#' + id) : '#' + id; }
@@ -887,7 +1003,8 @@ function captureCtx(op) {
     case 'updateTrip': case 'removeTrip': { const x = pick(db.trips); c.name = x ? (x.year + ' ' + (x.place || '')).trim() : ''; break; }
     case 'updateDevelop': case 'removeDevelop': { const x = pick(db.develop); c.name = x ? ((x.date ? fmtD(x.date) : 'ohne Datum') + (x.description ? ' – ' + clip(x.description, 60) : '')) : ''; break; }
     case 'updateEvent': case 'removeEvent': { const x = pick(db.events); c.name = x ? evText(x) : ''; break; }
-    case 'removePoll': case 'closePoll': { const x = pick(db.polls); c.name = x ? x.question : ''; break; }
+    case 'removePoll': case 'closePoll': case 'setPollPublic': { const x = pick(db.polls); c.name = x ? x.question : ''; break; }
+    case 'removePollGuest': { const x = pick(db.polls); c.name = x ? x.question : ''; const g = x && Object.prototype.hasOwnProperty.call(x.guests, String(op.gid)) ? x.guests[String(op.gid)] : null; c.guest = g ? g.name : ''; break; }
   }
   return c;
 }
@@ -952,7 +1069,9 @@ function describeOp(op, ctx) {
     case 'setEventOverride': return (op.override ? 'Einzeltermin geändert: ' + fmtD(op.date) + (op.override.startTime ? ' ' + op.override.startTime : '') + ' – ' + op.override.text + ((op.override.placeName || op.override.place) ? ' (' + (op.override.placeName || op.override.place) + ')' : '') : 'Änderung am Einzeltermin zurückgenommen: ' + fmtD(op.date) + (op.event && op.event.text ? ' – ' + op.event.text : ''));
     case 'skipEventDate': return (op.skip ? 'Termin fällt aus: ' : 'Termin findet wieder statt: ') + fmtD(op.date) + (op.event && op.event.text ? ' – ' + op.event.text : '');
     case 'addPoll': return 'Abstimmung erstellt: ' + (op.poll ? quoteDe(op.poll.question) : '');
-    case 'votePoll': return 'Abgestimmt: ' + (op.poll ? quoteDe(op.poll.question) : '') + ' (' + (op.choice === 'yes' ? 'Ja' : 'Nein') + ')';
+    case 'votePoll': return 'Abgestimmt: ' + (op.poll ? quoteDe(op.poll.question) : '') + ' (' + pollChoiceText(op.poll, op.choice) + ')';
+    case 'setPollPublic': return 'Gast-Link ' + (op.poll && op.poll.isPublic ? 'aktiviert' : 'deaktiviert') + ': ' + (op.poll ? quoteDe(op.poll.question) : '');
+    case 'removePollGuest': return 'Gaststimme entfernt: ' + (ctx.guest || '?') + ' – ' + (op.poll ? quoteDe(op.poll.question) : '');
     case 'closePoll': return 'Abstimmung beendet: ' + (op.poll ? quoteDe(op.poll.question) : '');
     case 'removePoll': return 'Abstimmung gelöscht: ' + (ctx.name ? quoteDe(ctx.name) : '');
     case 'sfState': case 'sfClosed': case 'sfArchiveChanged': return sfDescribe(op, ctx);
@@ -1290,6 +1409,7 @@ function buildDbExport(full, byUser) {
     }));
     delete snap.invites;
     delete snap.magic; // Matrix-Login-Tokens
+    delete snap.accessRequests; // Kontaktdaten von Nicht-Mitgliedern: nur im Verwaltungs-Panel sichtbar
   }
   snap._export = { at: Date.now(), by: (byUser && byUser.username) || null, full: !!full, version: db.version };
   return JSON.stringify(snap, null, 2);
@@ -1614,7 +1734,12 @@ function applyOp(op, user) {
       else if (op.endDate) closesAt = pollClosesFromDate(op.endDate);
       else if (op.days != null) { const d = cint(op.days, 1, 3650, 0); if (d > 0) { const dt = new Date(); dt.setHours(23, 59, 59, 999); closesAt = dt.getTime() + (d - 1) * 864e5; } }
       if (!closesAt || closesAt <= Date.now()) return null;
-      const p = { id: ++db.seqPolls, question: q, createdBy: user.username, createdByPerson: personNameOf(user), createdAt: Date.now(), closesAt, votes: {}, lastReminderAt: 0 };
+      const kind = op.kind === 'multi' ? 'multi' : 'yesno';
+      const options = kind === 'multi' ? normPollOptions((op.options || []).map(String)) : [];
+      if (kind === 'multi' && options.length < 2) return null;
+      const p = { id: ++db.seqPolls, kind, question: q, createdBy: user.username, createdByPerson: personNameOf(user), createdAt: Date.now(),
+        options, multiple: kind === 'multi' ? op.multiple !== false : false, publicToken: op.public ? crypto.randomBytes(18).toString('base64url') : null,
+        closesAt, votes: {}, guests: {}, lastReminderAt: 0 };
       db.polls.push(p);
       announcePoll(p);
       return { type: 'addPoll', poll: pollView(p) };
@@ -1622,9 +1747,24 @@ function applyOp(op, user) {
     case 'votePoll': {
       const p = db.polls.find(x => x.id === Number(op.id)); if (!p) return null;
       if (pollIsClosed(p)) return null;
-      const c = normPollChoice(op.choice); if (!c) return null;
+      const c = normPollVote(p, op.choice); if (c == null) return null;
       p.votes[String(user.id)] = c;
       return { type: 'votePoll', poll: pollView(p), choice: c };
+    }
+    case 'setPollPublic': {
+      const p = db.polls.find(x => x.id === Number(op.id)); if (!p) return null;
+      if (!(user.username === p.createdBy || canManage(user.role))) return null;
+      if (op.public && !p.publicToken) p.publicToken = crypto.randomBytes(18).toString('base64url');
+      else if (!op.public) p.publicToken = null;
+      return { type: 'setPollPublic', poll: pollView(p) };
+    }
+    // Gaststimme entfernen (z. B. Spaß-Eintrag oder doppelt, weil die Person inzwischen ein Konto hat)
+    case 'removePollGuest': {
+      const p = db.polls.find(x => x.id === Number(op.id)); if (!p) return null;
+      if (!(user.username === p.createdBy || canManage(user.role))) return null;
+      const k = String(op.gid || ''); if (!Object.prototype.hasOwnProperty.call(p.guests, k)) return null;
+      delete p.guests[k];
+      return { type: 'removePollGuest', poll: pollView(p) };
     }
     case 'closePoll': {
       const p = db.polls.find(x => x.id === Number(op.id)); if (!p) return null;
@@ -1680,6 +1820,68 @@ function handle(req, res) {
       inv.used = true; user.mustChangePassword = true; flushDb();
       setSessionCookie(res, user.id);
       send(res, 200, { user: { id: user.id, username: user.username, role: user.role }, mustChangePassword: true });
+    });
+  }
+
+  // Öffentliche Abstimmung über Gast-Link (ohne Login)
+  if (api === '/public/poll' && req.method === 'GET') {
+    const p = findPublicPoll(u.searchParams.get('token'));
+    if (!p) return send(res, 404, { error: 'Abstimmung nicht gefunden oder Link deaktiviert' });
+    return send(res, 200, { poll: pollView(p, true) });
+  }
+  if (api === '/public/poll/vote' && req.method === 'POST') {
+    if (!sameOrigin(req)) return send(res, 403, { error: 'bad origin' });
+    const ip = clientIp(req);
+    if (rateWindowHit('pvote:' + ip, 10, 30e3)) return send(res, 429, { error: 'Bitte kurz warten und erneut versuchen.' });
+    return readJson(req, body => {
+      const p = findPublicPoll(body && body.token);
+      if (!p) return send(res, 404, { error: 'Abstimmung nicht gefunden oder Link deaktiviert' });
+      if (pollIsClosed(p)) return send(res, 409, { error: 'Die Abstimmung ist bereits beendet.' });
+      const name = normGuestName(body.name);
+      if (name.length < POLL_GUEST_NAME_MIN) return send(res, 400, { error: 'Bitte deinen Namen angeben.' });
+      const c = normPollVote(p, body.choice);
+      if (c == null) return send(res, 400, { error: p.kind === 'multi' && !p.multiple ? 'Bitte genau eine Option wählen.' : 'Ungültige Auswahl.' });
+      // Bestehende Gaststimme dieses Browsers? (nur über das Geheimnis, nie über den Namen)
+      let secret = typeof body.guest === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(body.guest) ? body.guest : null;
+      let key = secret ? pollGuestKey(p, secret) : null;
+      if (key && !Object.prototype.hasOwnProperty.call(p.guests, key)) key = null;
+      // Gastnamen sind je Abstimmung eindeutig, sonst ließen sich Gäste nicht auseinanderhalten
+      const nk = nameKey(name);
+      if (Object.keys(p.guests).some(k => k !== key && nameKey(p.guests[k].name) === nk))
+        return send(res, 409, { error: 'Unter diesem Namen hat schon jemand als Gast abgestimmt. Warst du das, ändere die Stimme auf dem Gerät, mit dem du abgestimmt hast – sonst ergänze bitte deinen Namen (z. B. mit Nachnamen).', code: 'name-taken' });
+      if (!key) {
+        if (Object.keys(p.guests).length >= POLL_GUEST_MAX) return send(res, 409, { error: 'Maximale Zahl an Gaststimmen erreicht.' });
+        secret = crypto.randomBytes(18).toString('base64url'); key = pollGuestKey(p, secret);
+      }
+      const prev = p.guests[key];
+      p.guests[key] = { name, choice: c, at: (prev && prev.at) || Date.now() };
+      const view = pollView(p), who = name + ' (Gast)';
+      const e = { ts: Date.now(), user: who, person: null, text: (prev ? 'Gaststimme geändert: ' : 'Abgestimmt: ') + quoteDe(p.question) + ' (' + pollChoiceText(view, c) + ')' };
+      db.log.push(e); if (db.log.length > LOG_MAX) db.log.splice(0, db.log.length - LOG_MAX);
+      db.version++; db.sheet.updatedBy = who; db.sheet.updatedAt = Date.now(); saveDb();
+      broadcast({ v: db.version, op: { type: 'votePoll', poll: view }, opId: null, by: who, log: e });
+      send(res, 200, { ok: true, guest: secret, poll: pollView(p, true) });
+    });
+  }
+  // Eigenes Konto anfragen (Werbung auf der Gast-Seite); nur mit gültigem Gast-Link möglich
+  if (api === '/public/access-request' && req.method === 'POST') {
+    if (!sameOrigin(req)) return send(res, 403, { error: 'bad origin' });
+    const ip = clientIp(req);
+    if (rateWindowHit('areq:' + ip, 3, 60e3)) return send(res, 429, { error: 'Bitte kurz warten und erneut versuchen.' });
+    return readJson(req, body => {
+      const p = findPublicPoll(body && body.token);
+      if (!p) return send(res, 404, { error: 'Link ungültig oder deaktiviert' });
+      const name = normGuestName(body.name);
+      if (name.length < POLL_GUEST_NAME_MIN) return send(res, 400, { error: 'Bitte deinen Namen angeben.' });
+      const contact = normAccessContact(body.contact);
+      const nk = nameKey(name);
+      const ex = db.accessRequests.find(r => nameKey(r.name) === nk);
+      if (ex) { if (contact) ex.contact = contact; ex.at = Date.now(); flushDb(); return send(res, 200, { ok: true }); }
+      if (db.accessRequests.length >= ACCESS_REQ_MAX) return send(res, 409, { error: 'Gerade liegen sehr viele Anfragen vor – bitte sprich uns direkt an.' });
+      const r = { id: ++db.seqAccessReq, name, contact, pollId: p.id, pollQuestion: p.question, at: Date.now() };
+      db.accessRequests.push(r); flushDb();
+      notifyAdminsAccessReq(r);
+      send(res, 200, { ok: true });
     });
   }
 
@@ -1829,7 +2031,7 @@ function handle(req, res) {
     });
   }
   if (api === '/logout' && req.method === 'POST') { clearSessionCookie(res); return send(res, 200, { ok: true }); }
-  if (api === '/state' && req.method === 'GET') return send(res, 200, { version: db.version, sheet: db.sheet, roster: db.roster, places: db.places, lastBahnen: db.lastBahnen, prizes: db.prizes, trips: db.trips, develop: db.develop, events: db.events, polls: db.polls.map(pollView), sf: db.sf, matrixRoom: publicMatrixRoom(), me: { id: me.id, username: me.username, role: me.role, mustChangePassword: !!me.mustChangePassword, matrix: matrixInfo(me) } });
+  if (api === '/state' && req.method === 'GET') return send(res, 200, { version: db.version, sheet: db.sheet, roster: db.roster, places: db.places, lastBahnen: db.lastBahnen, prizes: db.prizes, trips: db.trips, develop: db.develop, events: db.events, polls: db.polls.map(p => pollView(p)), sf: db.sf, matrixRoom: publicMatrixRoom(), me: { id: me.id, username: me.username, role: me.role, mustChangePassword: !!me.mustChangePassword, matrix: matrixInfo(me) } });
   if (api === '/roster' && req.method === 'GET') return send(res, 200, { roster: db.roster });
   if (api === '/archive' && req.method === 'GET') return send(res, 200, { archive: db.archive.slice().sort(byGameDesc).map(archiveMeta) });
   if (api === '/export' && req.method === 'GET') {
@@ -1861,7 +2063,7 @@ function handle(req, res) {
   if (api === '/events' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', 'Connection': 'keep-alive', 'X-Accel-Buffering': 'no' });
     res.write('retry: 3000\n\n');
-    res.write('data: ' + JSON.stringify({ type: 'sync', v: db.version, sheet: db.sheet, roster: db.roster, places: db.places, lastBahnen: db.lastBahnen, prizes: db.prizes, trips: db.trips, develop: db.develop, events: db.events, polls: db.polls.map(pollView), sf: db.sf }) + '\n\n');
+    res.write('data: ' + JSON.stringify({ type: 'sync', v: db.version, sheet: db.sheet, roster: db.roster, places: db.places, lastBahnen: db.lastBahnen, prizes: db.prizes, trips: db.trips, develop: db.develop, events: db.events, polls: db.polls.map(p => pollView(p)), sf: db.sf }) + '\n\n');
     const c = { res, uid: me.id }; clients.add(c); req.on('close', () => clients.delete(c)); return;
   }
 
@@ -1993,7 +2195,16 @@ function handle(req, res) {
   }
 
   // ----- Admin: Login-Konten -----
-  if (api === '/users' && req.method === 'GET') { if (!canManage(me.role)) return send(res, 403, { error: 'keine Berechtigung' }); return send(res, 200, { users: db.users.map(x => ({ id: x.id, username: x.username, role: x.role, createdAt: x.createdAt, rosterId: x.rosterId != null ? x.rosterId : null, person: personNameOf(x) })), roster: db.roster }); }
+  if (api === '/users' && req.method === 'GET') { if (!canManage(me.role)) return send(res, 403, { error: 'keine Berechtigung' }); return send(res, 200, { users: db.users.map(x => ({ id: x.id, username: x.username, role: x.role, createdAt: x.createdAt, rosterId: x.rosterId != null ? x.rosterId : null, person: personNameOf(x) })), roster: db.roster, requests: db.accessRequests.slice().sort((a, b) => b.at - a.at).map(accessReqView) }); }
+  // Zugangsanfrage verwerfen
+  const mAR = api.match(/^\/access-requests\/(\d+)$/);
+  if (mAR && req.method === 'DELETE') {
+    if (!canManage(me.role)) return send(res, 403, { error: 'keine Berechtigung' }); if (!sameOrigin(req)) return send(res, 403, { error: 'bad origin' });
+    const id = parseInt(mAR[1], 10); const n = db.accessRequests.length;
+    db.accessRequests = db.accessRequests.filter(r => r.id !== id);
+    if (db.accessRequests.length === n) return send(res, 404, { error: 'Anfrage nicht gefunden' });
+    flushDb(); return send(res, 200, { ok: true });
+  }
   if (api === '/users' && req.method === 'POST') {
     if (!canManage(me.role)) return send(res, 403, { error: 'keine Berechtigung' }); if (!sameOrigin(req)) return send(res, 403, { error: 'bad origin' });
     return readJson(req, body => {
@@ -2009,7 +2220,10 @@ function handle(req, res) {
       }
       // Server vergibt ein zufälliges internes Passwort; der Zugang läuft über den Einmal-Link.
       const nu = makeUser(username, crypto.randomBytes(24).toString('base64url'), body.role, rosterId, true);
-      db.users.push(nu); const inv = createInvite(nu.id); flushDb();
+      db.users.push(nu); const inv = createInvite(nu.id);
+      // Konto aus einer Zugangsanfrage angelegt: Anfrage ist damit erledigt
+      if (body.requestId != null) db.accessRequests = db.accessRequests.filter(r => r.id !== Number(body.requestId));
+      flushDb();
       send(res, 200, { user: { id: nu.id, username: nu.username, role: nu.role, rosterId: nu.rosterId, person: personNameOf(nu) }, invite: { token: inv.token, expires: inv.expires } });
     });
   }

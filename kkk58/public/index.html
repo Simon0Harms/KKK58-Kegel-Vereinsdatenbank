@@ -383,7 +383,61 @@
   .pollnames{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:.82rem;color:var(--muted);margin:0 0 4px}
   .pollnames b{color:var(--ink)} .pollnames .nm-open{color:var(--muted)}
   .pollcard .pactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .pollopts{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+  .pollopt{display:grid;grid-template-columns:auto 1fr 44px;align-items:center;gap:8px;font-size:.92rem;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:var(--card)}
+  .pollopt.sel{border-color:var(--pine-dark);background:var(--stripe)}
+  .pollopt .potrack{grid-column:2 / 3;background:var(--stripe);border-radius:6px;height:8px;overflow:hidden;margin-top:4px}
+  .pollopt .pofill{height:100%;background:#2f9e69;border-radius:6px}
+  .pollopt .polabel{font-weight:700} .pollopt .ponum{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700}
+  .pollopt .ponames{grid-column:2 / 4;font-size:.8rem;color:var(--muted)}
+  .pollopt.best .polabel::after{content:" ★";color:#c08a00}
+  .pollopt input{width:18px;height:18px;margin:0;padding:0;accent-color:var(--pine)}
+  .pollsum{color:var(--muted);font-size:.82rem;margin:-4px 0 8px}
+  .polllink{display:flex;gap:6px;align-items:center;margin:4px 0 8px;font-size:.82rem}
+  .polllink input{flex:1;min-width:0;border:1px solid var(--line-strong);border-radius:8px;padding:6px 8px;font:inherit;font-size:.82rem}
+  .gtag{font-size:.72rem;color:var(--muted);font-weight:600}
+  .pollguests{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:.82rem;color:var(--muted);margin:0 0 6px}
+  .pollguests b{color:var(--ink)} .pollguests .gchip{display:inline-flex;align-items:center;gap:1px}
+  .pollguests button{border:none;background:none;color:var(--danger);cursor:pointer;font-weight:800;font-size:1rem;line-height:1;padding:0 4px}
+  .pollcard.flash{outline:3px solid var(--pine);outline-offset:2px}
   .pollempty{color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+  /* Abstimmungs-Dialog: Chips/Buttons nicht vom .login-Stil strecken lassen */
+  .login label.chip,.dirgrid .fld label.chip{display:inline-flex;align-items:center;gap:7px;text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:600;color:var(--ink);margin:8px 0 0}
+  .login .chip input,.dirgrid .fld .chip input{width:16px;height:16px;padding:0;margin:0;flex:0 0 auto}
+  .wkrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+  .login .wkrow input,.login .wkrow select{width:auto;padding:7px 9px;border:1px solid var(--line-strong);border-radius:9px;font:inherit}
+  .login .wkrow select{background:var(--card);color:var(--ink)}
+  .login .wkrow button{width:auto;margin:0}
+  .plhint{color:var(--muted);font-size:.78rem;margin:4px 0 0}
+  /* Öffentliche Abstimmung (Gast-Link) + Werbung für ein eigenes Konto */
+  .pubwrap{max-width:600px;margin:5vh auto 72px;display:flex;flex-direction:column;gap:14px} /* unten Platz für die schwebenden Theme-/Vollbild-Knöpfe */
+  .pubcard{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px}
+  .pubcard .eyebrow{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .pubcard h1{margin:4px 0 4px;font-size:1.35rem;font-weight:800;color:var(--pine-dark);white-space:pre-wrap;overflow-wrap:anywhere}
+  .pubmeta{color:var(--muted);font-size:.85rem;margin:0 0 14px}
+  .pubcard .fld{margin:0 0 12px}
+  .pubcard .err{color:var(--danger);font-weight:600;margin-top:8px;min-height:1.2em}
+  .pubcard .btn.big{width:100%;padding:12px;font-size:1rem;border-radius:9px}
+  .pubnote{font-size:.8rem;color:var(--muted);margin:10px 0 0}
+  .pubnote a,.promo a{color:var(--pine-dark);font-weight:600}
+  .promo{border-color:var(--pine);background:linear-gradient(180deg,var(--pine-soft),var(--card) 70%)}
+  .promo h2{margin:0 0 6px;font-size:1.12rem;color:var(--pine-dark)}
+  .promo ul{margin:6px 0 10px;padding-left:1.2em} .promo li{margin:4px 0}
+  .promo .pacts{display:flex;gap:8px;flex-wrap:wrap}
+  .promo .pacts .btn{flex:1 1 200px;padding:11px}
+  .promo .reqform{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+  .promo .reqdone{color:var(--pine-dark);font-weight:700;margin-top:4px}
+  /* Zugangsanfragen im Verwaltungs-Panel */
+  .reqbadge{color:var(--pine-dark)}
+  .accreq{border:1px solid var(--pine);background:var(--pine-soft);border-radius:10px;padding:8px 10px;margin:6px 0 10px}
+  .accreq h4{margin:0 0 2px;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--pine-dark)}
+  .accrow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}
+  .accreq h4+.accrow{border-top:none}
+  .accrow .ainfo{min-width:0;flex:1 1 220px;font-size:.88rem;overflow-wrap:anywhere}
+  .accrow .ainfo .muted2{display:block}
+  .accrow .aacts{display:flex;gap:6px}
+  #nu_reqhint{flex-basis:100%;font-size:.82rem;color:var(--pine-dark)}
+  #nu_reqhint button{border:none;background:none;color:var(--danger);cursor:pointer;font-weight:800}
   .dirgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:6px}
   .dirgrid .dirfull{grid-column:1 / -1}
   .dirgrid .fld label{display:block;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 4px}
@@ -432,6 +486,7 @@
   html[data-theme="dark"] .dirgrid .fld input,
   html[data-theme="dark"] .dirbar #dir_search,
   html[data-theme="dark"] .linkrow input,
+  html[data-theme="dark"] .polllink input,
   html[data-theme="dark"] .dirdlg textarea,
   html[data-theme="dark"] input.score,
   html[data-theme="dark"] .step input{background:var(--card);color:var(--ink);border-color:var(--line-strong)}
@@ -500,6 +555,39 @@
     <button id="inv_btn" type="button" class="hidden" style="margin-top:12px">Anmelden</button>
     <div id="inv_err" class="err"></div>
     <div id="inv_alt" class="hidden" style="margin-top:6px"><a href="#" id="inv_tologin">Zur normalen Anmeldung</a></div>
+  </div>
+</div>
+
+<!-- ÖFFENTLICHE ABSTIMMUNG (Gast-Link, ohne Login) + Werbung für ein eigenes Konto -->
+<div id="view_pollpub" class="hidden">
+  <div class="pubwrap">
+    <div class="pubcard">
+      <div class="eyebrow">KKk58 · Abstimmung</div>
+      <div id="pp_box">Abstimmung wird geladen …</div>
+      <div id="pp_err" class="err" role="alert"></div>
+    </div>
+    <div class="pubcard promo" id="pp_promo">
+      <h2>Hol dir dein eigenes KKk58-Konto</h2>
+      <p style="margin:0">Mit eigenem Zugang hast du alles rund ums Kegeln an einem Ort:</p>
+      <ul>
+        <li><b>Abstimmungen</b> mit einem Klick – ohne jedes Mal deinen Namen einzutippen</li>
+        <li><b>Termine</b> im Vereinskalender, auf Wunsch auch im Kalender deines Handys (iCal)</li>
+        <li><b>Anschreibliste live</b> beim Kegeln, dazu Archiv und <b>Statistik</b> aller Spielabende</li>
+        <li><b>Vereinskasse</b>: dein aktueller Stand jederzeit einsehbar</li>
+      </ul>
+      <p class="pubnote" style="margin:0 0 12px">So geht's: Wir legen dein Konto an und geben dir einen persönlichen Einladungslink (auch als QR-Code). Damit vergibst du dein eigenes Passwort – fertig.</p>
+      <div class="pacts">
+        <button class="btn" id="pp_req_open" type="button">Konto anfragen</button>
+        <button class="btn ghost" id="pp_tologin" type="button">Schon ein Konto? Anmelden</button>
+      </div>
+      <div class="reqform hidden" id="pp_reqform">
+        <div class="fld"><label for="pp_req_name">Dein Name</label><input id="pp_req_name" type="text" maxlength="40" autocomplete="name" placeholder="Vor- und Nachname"></div>
+        <div class="fld"><label for="pp_req_contact">Wie erreichen wir dich? (optional)</label><input id="pp_req_contact" type="text" maxlength="100" placeholder="Handy, E-Mail oder Matrix-ID"></div>
+        <button class="btn" id="pp_req_send" type="button">Anfrage senden</button>
+        <div class="err" id="pp_req_err" role="alert"></div>
+      </div>
+      <div class="reqdone hidden" id="pp_req_done">✓ Danke! Deine Anfrage ist angekommen – deinen Einladungslink bekommst du persönlich von uns.</div>
+    </div>
   </div>
 </div>
 
@@ -708,13 +796,15 @@
       <p class="foot" style="text-align:left">Umbenennen, deaktivieren und Löschen im Stamm nur mit Verwaltungsrecht (Admin, Kassenwart, Mitglied). Neue Spieler darf jeder anlegen.</p>
     </details>
 
-    <details class="panel" id="adminPanel" hidden><summary>Login-Konten verwalten (Verwaltung)</summary>
+    <details class="panel" id="adminPanel" hidden><summary>Login-Konten verwalten (Verwaltung)<span class="reqbadge" id="accReqBadge"></span></summary>
+      <div id="accessReqBox"></div>
       <table class="usertable"><thead><tr><th>Benutzer</th><th>Rolle</th><th>Person (Stamm)</th><th></th></tr></thead><tbody id="userTable"></tbody></table>
       <div class="miniform">
         <div class="fld"><label>Benutzername</label><input id="nu_user" type="text" autocapitalize="off" placeholder="z. B. max"></div>
         <div class="fld"><label>Berechtigung</label><select id="nu_role"><option value="beschraenkt" selected>beschränkt</option><option value="mitglied">Mitglied</option><option value="kassenwart">Kassenwart</option><option value="admin">Admin</option></select></div>
         <div class="fld"><label>Person (optional)</label><select id="nu_person"><option value="">— keine —</option></select></div>
         <button class="btn" id="nu_add" type="button">Anlegen &amp; Einladung erzeugen</button>
+        <div id="nu_reqhint" class="hidden"></div>
         <div id="nu_result" class="hidden"></div>
       </div>
       <button class="btn warn sm" id="btn_reset" type="button">Aktuelle Liste leeren (alle Spieler entfernen)</button>
@@ -838,13 +928,13 @@
   <!-- ===== ABSTIMMUNGEN ===== -->
   <section id="view_polls" class="hidden">
     <div class="dirbar">
-      <span class="prizeintro">Ja/Nein-Abstimmungen des Vereins – z. B. „Wer kommt mit zur Kegelfahrt?".</span>
+      <span class="prizeintro">Abstimmungen des Vereins – als Ja/Nein-Frage („Wer kommt mit zur Kegelfahrt?") oder mit mehreren Antwortmöglichkeiten (z. B. Terminfindung).</span>
       <span style="flex:1"></span>
       <label class="chip" id="poll_closed_lbl" title="Auch bereits beendete Abstimmungen anzeigen"><input type="checkbox" id="poll_show_closed">Beendete zeigen</label>
       <button class="btn prim sm" id="poll_add" type="button">＋ Neue Abstimmung</button>
     </div>
     <div id="pollList" class="polllist"></div>
-    <p class="foot" id="pollFoot" style="text-align:left">Jedes angemeldete Mitglied kann eine Abstimmung starten und mit Ja oder Nein antworten. Neue Abstimmungen werden im Matrix-Vereinsraum angekündigt; wöchentlich wird an alle erinnert, die noch nicht abgestimmt haben.</p>
+    <p class="foot" id="pollFoot" style="text-align:left">Jedes angemeldete Mitglied kann eine Abstimmung starten – Ja/Nein oder mit eigenen Antwortmöglichkeiten (wahlweise Mehrfachauswahl). Mit einem Gast-Link können auch Personen ohne Konto mit ihrem Namen teilnehmen; Gaststimmen sind mit „(Gast)" markiert und lassen sich vom Ersteller oder mit Verwaltungsrecht entfernen. Neue Abstimmungen werden im Matrix-Vereinsraum angekündigt; wöchentlich wird an alle erinnert, die noch nicht abgestimmt haben.</p>
   </section>
 
   <!-- ===== MATRIX-RAUM ===== -->
@@ -994,6 +1084,26 @@
         </select>
       </div>
       <div class="fld" id="pl_datewrap" style="display:none"><label>Enddatum</label><input id="pl_date" type="date"></div>
+      <div class="fld dirfull"><label>Art</label>
+        <select id="pl_kind">
+          <option value="yesno" selected>Ja / Nein</option>
+          <option value="multi">Auswahl aus mehreren Möglichkeiten</option>
+        </select>
+      </div>
+      <div class="fld dirfull" id="pl_multiwrap" style="display:none">
+        <label for="pl_opts">Antwortmöglichkeiten (eine pro Zeile, 2–31)</label>
+        <textarea id="pl_opts" rows="6" placeholder="z. B.&#10;Fr 03.09. – So 05.09.2027&#10;Fr 10.09. – So 12.09.2027"></textarea>
+        <div class="wkrow">
+          <input id="pl_month" type="month" aria-label="Monat für die Wochenenden">
+          <select id="pl_wkd" aria-label="Welche Tage gehören zum Wochenende?"><option value="fr" selected>Fr–So</option><option value="sa">Sa–So</option></select>
+          <button class="btn sm" id="pl_weekends" type="button" title="Fügt alle Wochenenden des gewählten Monats als Antwortmöglichkeiten ein">Wochenenden einfügen</button>
+        </div>
+        <p class="plhint">Ein Wochenende zählt zu dem Monat, in dem sein Samstag liegt. Die Zeilen lassen sich danach frei bearbeiten.</p>
+        <label class="chip"><input type="checkbox" id="pl_multiple" checked>Mehrfachauswahl erlauben</label>
+      </div>
+      <div class="fld dirfull">
+        <label class="chip" title="Über einen Link können auch Personen ohne Konto mit ihrem Namen abstimmen"><input type="checkbox" id="pl_public">Gast-Link: Teilnahme ohne Anmeldung</label>
+      </div>
     </div>
     <div class="dderr err" id="pl_err"></div>
     <div class="ddrow">
@@ -1107,16 +1217,22 @@
 
   // ---------- Auth ----------
   let inviteToken=null;
+  // Gast-Link (?poll=<token>): ohne Login öffentliche Abstimmungsseite, mit Login (auch nach
+  // „Anmelden" auf der Gast-Seite) direkt zur Abstimmung im Reiter „Abstimmungen".
+  let pollLinkToken=null;
+  const DOC_TITLE=document.title;
   async function boot(){
     const params=new URLSearchParams(location.search); const tk=params.get('invite');
     if(tk){ return showInvite(tk); }
     const ml=params.get('mlogin');
     if(ml){ return redeemMagic(ml); }
+    pollLinkToken=params.get('poll');
     const r=await api('/me');
-    if(r.ok&&r.data&&r.data.user){ me=r.data.user; showApp(); await loadState(); connect(); if(r.data.mustChangePassword) openPwDialog(); }
+    if(r.ok&&r.data&&r.data.user){ me=r.data.user; showApp(); await loadState(); connect(); openPollFromLink(); if(r.data.mustChangePassword) openPwDialog(); }
+    else if(pollLinkToken) showPublicPoll(pollLinkToken);
     else showLogin();
   }
-  function showLogin(){ $("view_invite").classList.add("hidden"); $("view_app").classList.add("hidden"); $("view_login").classList.remove("hidden"); $("l_user").focus(); }
+  function showLogin(){ document.title=DOC_TITLE; $("view_pollpub").classList.add("hidden"); $("view_invite").classList.add("hidden"); $("view_app").classList.add("hidden"); $("view_login").classList.remove("hidden"); $("l_user").focus(); }
   // Anzeige-Vorschau: Admin kann die UI in einer anderen Rolle betrachten (nur Anzeige, echte Rechte bleiben)
   let viewRole=null;
   function effRole(){ return viewRole || (me&&me.role); }
@@ -1130,14 +1246,14 @@
     $("rvNote").textContent = viewRole ? "Nur Vorschau – deine echten Rechte bleiben Admin." : "";
     renderRosterAdmin(); renderDirectory(); renderPrizes(); renderTrips(); renderDevelop(); renderCal(); renderPolls(); if(currentView==="archive") loadArchive(); if(currentView==="cash"&&cashData) renderCash(); }
   function setViewRole(r){ if(!(me&&me.role==='admin'))return; viewRole = (r==='admin'||r===me.role) ? null : r; applyRoleUI(); }
-  function showApp(){ $("view_invite").classList.add("hidden"); $("view_login").classList.add("hidden"); $("view_app").classList.remove("hidden");
+  function showApp(){ document.title=DOC_TITLE; $("view_pollpub").classList.add("hidden"); $("view_invite").classList.add("hidden"); $("view_login").classList.add("hidden"); $("view_app").classList.remove("hidden");
     if(!(me&&me.role==='admin')) viewRole=null;
     $("roleView").classList.toggle("hidden", !(me&&me.role==='admin'));
     if(canManage(me.role))loadUsers(); applyRoleUI();
     try{ if(localStorage.getItem("kkk58_focus")==="1" && currentView==="sheet") setFocus(true); }catch(_){} }
   async function doLogin(){ $("l_err").textContent="";
     const r=await api('/login',{method:'POST',body:{username:$("l_user").value.trim(),password:$("l_pass").value}});
-    if(r.ok){ me=r.data.user; $("l_pass").value=""; showApp(); await loadState(); connect(); if(r.data.mustChangePassword) openPwDialog(); }
+    if(r.ok){ me=r.data.user; $("l_pass").value=""; showApp(); await loadState(); connect(); openPollFromLink(); if(r.data.mustChangePassword) openPwDialog(); }
     else $("l_err").textContent=(r.data&&r.data.error)||"Login fehlgeschlagen"; }
   $("l_btn").addEventListener("click",doLogin);
   $("l_pass").addEventListener("keydown",e=>{if(e.key==='Enter')doLogin();});
@@ -1415,7 +1531,7 @@
       case 'skipEventDate': case 'setEventOverride':
       case 'updateEvent': { const i=events.findIndex(e=>e.id===op.id); if(i>=0 && op.event) events[i]=op.event; renderCal(); renderPlaceSuggest(); return; }
       case 'removeEvent': events=events.filter(e=>e.id!==op.id); renderCal(); renderPlaceSuggest(); return;
-      case 'addPoll': case 'votePoll': case 'closePoll': { if(op.poll){ const i=polls.findIndex(p=>p.id===op.poll.id); if(i>=0)polls[i]=op.poll; else polls.push(op.poll); } renderPolls(); return; }
+      case 'addPoll': case 'votePoll': case 'closePoll': case 'setPollPublic': case 'removePollGuest': { if(op.poll){ const i=polls.findIndex(p=>p.id===op.poll.id); if(i>=0)polls[i]=op.poll; else polls.push(op.poll); } renderPolls(); return; }
       case 'removePoll': polls=polls.filter(p=>p.id!==op.id); renderPolls(); return;
       case 'sfState': sf=op.sf; renderSf(); return;
       case 'sfClosed': sf=op.sf; sfLastKey=null; renderSf(); toast('17+4 beendet – Sieger: '+(op.winners||[]).join(', ')+' ('+op.max+')'); if(currentView==='sf')loadSfData(); return;
@@ -2294,34 +2410,164 @@
     dlBlob(icsWrap(body),"text/calendar;charset=utf-8","KKk58-Kalender-"+new Date().toISOString().slice(0,10)+".ics"); toast("iCal erstellt."); }
   $("cal_ical_all").addEventListener("click",downloadAllIcal);
 
-  // ---------- Abstimmungen (Ja/Nein) ----------
+  // ---------- Abstimmungen (Ja/Nein oder Auswahl) ----------
   function pollDate(ms){ const d=new Date(ms); const z=n=>String(n).padStart(2,"0"); return z(d.getDate())+"."+z(d.getMonth()+1)+"."+d.getFullYear(); }
   function myPollChoice(p){ if(!me)return null; const v=(p.voters||[]).find(x=>x.userId===me.id); return v?v.choice:null; }
   // offene zuerst (nach Ablauf aufsteigend), dann beendete (zuletzt beendete zuerst)
   function pollsSorted(){ return polls.slice().sort((a,b)=>{ if(a.closed!==b.closed)return a.closed?1:-1; return a.closed?(b.closesAt-a.closesAt):(a.closesAt-b.closesAt); }); }
   function pollBar(label,cls,n,total){ const pct=total>0?Math.round(n/total*100):0;
     return '<div class="pollbar"><span class="pblabel">'+label+'</span><span class="pbtrack"><span class="pbfill '+cls+'" style="width:'+pct+'%"></span></span><span class="pbnum">'+n+'</span></div>'; }
+  // alle Teilnehmenden (Konten + Gäste) mit Anzeigename (bereits HTML-escaped)
+  function pollPeople(p){ return (p.voters||[]).map(v=>({name:esc(v.name),choice:v.choice})).concat((p.guests||[]).map(g=>({name:esc(g.name)+' <span class="gtag">(Gast)</span>',choice:g.choice,guest:true}))); }
+  // Optionsliste für Auswahl-Abstimmungen. sel = Set der angehakten IDs; editable = Eingabe möglich.
+  // Prozent je Option bezogen auf alle, die abgestimmt haben; ★ = meiste Stimmen.
+  function pollOptsHtml(p,sel,editable,group){
+    const people=pollPeople(p); const voted=people.filter(x=>Array.isArray(x.choice)).length;
+    const max=Math.max(0,...p.options.map(o=>p.counts.options[o.id]||0));
+    let h='<div class="pollopts">';
+    p.options.forEach(o=>{ const n=p.counts.options[o.id]||0, pct=voted>0?Math.round(n/voted*100):0, on=sel.has(o.id);
+      const names=people.filter(x=>Array.isArray(x.choice)&&x.choice.includes(o.id)).map(x=>x.name);
+      h+='<label class="pollopt'+(on?' sel':'')+(n>0&&n===max?' best':'')+'">'
+        +(editable?'<input type="'+(p.multiple?'checkbox':'radio')+'" name="'+group+'" data-opt="'+o.id+'"'+(on?' checked':'')+'>':'<span></span>')
+        +'<span><span class="polabel">'+esc(o.label)+'</span><div class="potrack"><div class="pofill" style="width:'+pct+'%"></div></div></span>'
+        +'<span class="ponum">'+n+'</span>'
+        +(names.length?'<span class="ponames">'+names.join(', ')+'</span>':'')+'</label>'; });
+    h+='</div>';
+    const none=people.filter(x=>Array.isArray(x.choice)&&!x.choice.length).map(x=>x.name);
+    if(none.length) h+='<div class="pollnames"><b>Nichts passt:</b>&nbsp;'+none.join(', ')+'</div>';
+    return h;
+  }
+  // Markierung der angehakten Zeilen sofort nachziehen (ohne Neuaufbau der Karte)
+  function syncOptSel(wrap){ if(!wrap)return; wrap.querySelectorAll('.pollopt').forEach(l=>{ const x=l.querySelector('input'); l.classList.toggle('sel',!!(x&&x.checked)); }); }
+  const pollDraft={}; // ungespeicherte Auswahl je Poll (überlebt Live-Updates)
+  function pollPublicUrl(p){ return p.publicToken? location.origin+BASE+'/?poll='+encodeURIComponent(p.publicToken) : null; }
   function pollCardHtml(p){
-    const mine=myPollChoice(p), total=p.counts.total, manage=!!(me&&effManage()), isCreator=!!(me&&p.createdBy===me.username);
-    const yesN=(p.voters||[]).filter(v=>v.choice==='yes').map(v=>esc(v.name));
-    const noN=(p.voters||[]).filter(v=>v.choice==='no').map(v=>esc(v.name));
-    const openN=(p.voters||[]).filter(v=>!v.choice).map(v=>esc(v.name));
-    let h='<div class="pollcard'+(p.closed?' closed':'')+'">';
+    const mine=myPollChoice(p), manage=!!(me&&effManage()), isCreator=!!(me&&p.createdBy===me.username), mod=isCreator||manage;
+    let h='<div class="pollcard'+(p.closed?' closed':'')+(p.id===pollFlashId?' flash':'')+'" id="poll_'+p.id+'">';
     h+='<div class="pq">'+esc(p.question)+'</div>';
-    h+='<div class="pmeta">von '+esc(p.createdByPerson||p.createdBy||'')+' · '+(p.closed?'<span class="pstate done">beendet am '+pollDate(p.closesAt)+'</span>':'<span class="pstate open">läuft bis '+pollDate(p.closesAt)+'</span>')+'</div>';
-    if(!p.closed){ h+='<div class="pollvote">'
-      +'<button class="btn vote'+(mine==='yes'?' sel-yes':'')+'" type="button" data-poll="'+p.id+'" data-vote="yes">Ja</button>'
-      +'<button class="btn vote'+(mine==='no'?' sel-no':'')+'" type="button" data-poll="'+p.id+'" data-vote="no">Nein</button>'
-      +'<span class="vhint">'+(mine?('Deine Stimme: '+(mine==='yes'?'Ja':'Nein')+' – änderbar bis Ende'):'Du hast noch nicht abgestimmt')+'</span></div>'; }
-    h+='<div class="pollbars">'+pollBar('Ja','yes',p.counts.yes,total)+pollBar('Nein','no',p.counts.no,total)+pollBar('Offen','open',p.counts.open,total)+'</div>';
-    if(yesN.length) h+='<div class="pollnames"><b>Ja:</b>&nbsp;'+yesN.join(', ')+'</div>';
-    if(noN.length) h+='<div class="pollnames"><b>Nein:</b>&nbsp;'+noN.join(', ')+'</div>';
+    h+='<div class="pmeta">von '+esc(p.createdByPerson||p.createdBy||'')+' · '+(p.closed?'<span class="pstate done">beendet am '+pollDate(p.closesAt)+'</span>':'<span class="pstate open">läuft bis '+pollDate(p.closesAt)+'</span>')
+      +(p.kind==='multi'?' · '+(p.multiple?'Mehrfachauswahl':'Einfachauswahl'):'')+(p.isPublic?' · mit Gast-Link':'')+'</div>';
+    if(p.kind==='multi'){
+      const sel=pollDraft[p.id]||new Set(Array.isArray(mine)?mine:[]);
+      h+=pollOptsHtml(p,sel,!p.closed,'pv'+p.id);
+      if(!p.closed) h+='<div class="pollvote"><button class="btn vote" type="button" data-psave="'+p.id+'">Stimme speichern</button><span class="vhint" id="pvh'+p.id+'">'
+        +(Array.isArray(mine)?('Abgestimmt'+(mine.length?'':' (nichts passt)')+' – änderbar bis Ende'):'Du hast noch nicht abgestimmt')+(pollDraft[p.id]?' · <b>ungespeicherte Änderung</b>':'')+'</span></div>';
+      const c=p.counts;
+      h+='<div class="pollsum">'+(c.members-c.open)+' von '+c.members+' Mitgliedern abgestimmt'+(c.guests?' · dazu '+c.guests+' '+(c.guests===1?'Gast':'Gäste'):'')+'</div>';
+    } else {
+      const people=pollPeople(p), total=p.counts.total;
+      const yesN=people.filter(v=>v.choice==='yes').map(v=>v.name), noN=people.filter(v=>v.choice==='no').map(v=>v.name);
+      if(!p.closed){ h+='<div class="pollvote">'
+        +'<button class="btn vote'+(mine==='yes'?' sel-yes':'')+'" type="button" data-poll="'+p.id+'" data-vote="yes">Ja</button>'
+        +'<button class="btn vote'+(mine==='no'?' sel-no':'')+'" type="button" data-poll="'+p.id+'" data-vote="no">Nein</button>'
+        +'<span class="vhint">'+(mine?('Deine Stimme: '+(mine==='yes'?'Ja':'Nein')+' – änderbar bis Ende'):'Du hast noch nicht abgestimmt')+'</span></div>'; }
+      h+='<div class="pollbars">'+pollBar('Ja','yes',p.counts.yes,total)+pollBar('Nein','no',p.counts.no,total)+pollBar('Offen','open',p.counts.open,total)+'</div>';
+      if(yesN.length) h+='<div class="pollnames"><b>Ja:</b>&nbsp;'+yesN.join(', ')+'</div>';
+      if(noN.length) h+='<div class="pollnames"><b>Nein:</b>&nbsp;'+noN.join(', ')+'</div>';
+    }
+    const openN=(p.voters||[]).filter(v=>v.choice==null).map(v=>esc(v.name));
     if(openN.length) h+='<div class="pollnames nm-open"><b>Offen:</b>&nbsp;'+openN.join(', ')+'</div>';
-    if(isCreator||manage){ h+='<div class="pactions">';
+    // Gaststimmen moderieren (Ersteller oder Verwaltungsrecht), z. B. Spaß-Einträge oder doppelte Stimmen
+    if(mod&&(p.guests||[]).length) h+='<div class="pollguests"><b>Gaststimmen:</b>'+p.guests.map(g=>'<span class="gchip">'+esc(g.name)
+      +'<button type="button" data-pgdel="'+p.id+'" data-gid="'+esc(g.gid||'')+'" title="Gaststimme von '+esc(g.name)+' entfernen" aria-label="Gaststimme von '+esc(g.name)+' entfernen">×</button></span>').join('')+'</div>';
+    const url=pollPublicUrl(p);
+    if(url&&!p.closed) h+='<div class="polllink"><span>Gast-Link:</span><input type="text" readonly value="'+esc(url)+'" aria-label="Gast-Link"><button class="btn sm" type="button" data-pcopy="'+p.id+'">Kopieren</button></div>';
+    if(mod){ h+='<div class="pactions">';
+      if(!p.closed) h+='<button class="btn sm" type="button" data-ppub="'+p.id+'" data-on="'+(p.isPublic?0:1)+'">'+(p.isPublic?'Gast-Link deaktivieren':'Gast-Link erzeugen')+'</button>';
       if(!p.closed) h+='<button class="btn sm" type="button" data-pclose="'+p.id+'">Jetzt beenden</button>';
       h+='<button class="btn warn sm" type="button" data-pdel="'+p.id+'">Löschen</button></div>'; }
     h+='</div>'; return h;
   }
+  // Angemeldet über einen Gast-Link gekommen: zur Abstimmung springen (einmalig). Die Markierung
+  // steckt in pollFlashId, damit ein Live-Neuaufbau (z. B. SSE-Sync direkt nach dem Login) sie behält.
+  let pollFlashId=null;
+  function openPollFromLink(){ const t=pollLinkToken; pollLinkToken=null; if(!t)return;
+    try{ history.replaceState(null,'',location.pathname); }catch(_){}
+    const p=polls.find(x=>x.publicToken===t);
+    if(!p){ setView("polls"); toast('Diese Abstimmung gibt es nicht mehr oder der Gast-Link wurde deaktiviert.'); return; }
+    if(p.closed) $("poll_show_closed").checked=true;
+    pollFlashId=p.id; setView("polls");
+    const el=$("poll_"+p.id); if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+    setTimeout(()=>{ pollFlashId=null; const e2=$("poll_"+p.id); if(e2) e2.classList.remove('flash'); },4000);
+  }
+
+  // ---------- Öffentliche Abstimmung (Gast-Link) ----------
+  // Ohne Login: Abstimmen mit Namen. Das vom Server vergebene Gast-Geheimnis liegt im
+  // localStorage (je Abstimmung), damit derselbe Browser seine Stimme später ändern kann.
+  let pubPoll=null, pubToken=null, pubSel=new Set();
+  function pubKey(){ return 'kkk58_pollguest_'+(pubPoll?pubPoll.id:'x'); }
+  function pubStore(){ try{ return JSON.parse(localStorage.getItem(pubKey())||'null')||{}; }catch(_){ return {}; } }
+  function pubSave(o){ try{ localStorage.setItem(pubKey(), JSON.stringify(o)); }catch(_){} }
+  function accessRequested(){ try{ return !!localStorage.getItem('kkk58_access_requested'); }catch(_){ return false; } }
+  async function showPublicPoll(token){
+    pubToken=token;
+    ["view_login","view_app","view_invite"].forEach(id=>$(id).classList.add("hidden")); $("view_pollpub").classList.remove("hidden");
+    $("pp_err").textContent="";
+    const r=await api('/public/poll?token='+encodeURIComponent(token));
+    if(!r.ok||!r.data||!r.data.poll){ pubPoll=null;
+      $("pp_box").innerHTML='<h1>Abstimmung nicht gefunden</h1><p class="pubmeta">Den Link gibt es nicht (mehr) oder der Gast-Link wurde deaktiviert. Frag am besten bei der Person nach, die ihn dir geschickt hat.</p><p class="pubnote"><a href="#" data-pplogin>Zur Anmeldung für Mitglieder</a></p>';
+      $("pp_box").querySelectorAll('[data-pplogin]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); showLogin(); }));
+      renderPromo(); return; }
+    pubPoll=r.data.poll; document.title='KKk58 – Abstimmung';
+    const st=pubStore(); pubSel=new Set(Array.isArray(st.choice)?st.choice:[]);
+    renderPublicPoll(); renderPromo();
+  }
+  function renderPublicPoll(){ const p=pubPoll, st=pubStore(), box=$("pp_box"); if(!p)return;
+    const voted=!!st.guest, c=p.counts;
+    let h='<h1>'+esc(p.question)+'</h1>';
+    h+='<div class="pubmeta">'+(p.createdByPerson?'von '+esc(p.createdByPerson)+' · ':'')+(p.closed?'beendet am '+pollDate(p.closesAt):'läuft bis '+pollDate(p.closesAt))
+      +' · '+c.voted+' '+(c.voted===1?'Stimme':'Stimmen')+(p.kind==='multi'&&!p.closed?' · '+(p.multiple?'alle passenden Möglichkeiten ankreuzen':'eine Möglichkeit wählen'):'')+'</div>';
+    if(!p.closed) h+='<div class="fld"><label for="pp_name">Dein Name</label><input id="pp_name" type="text" maxlength="40" autocomplete="name" value="'+esc(st.name||'')+'" placeholder="Vor- und Nachname"></div>';
+    if(p.kind==='multi'){
+      h+=pollOptsHtml(p,pubSel,!p.closed,'ppopt');
+      if(!p.closed) h+='<button class="btn big" id="pp_send" type="button">'+(voted?'Stimme ändern':'Abstimmen')+'</button>';
+    } else {
+      const people=pollPeople(p);
+      if(!p.closed) h+='<div class="pollvote"><button class="btn vote'+(st.choice==='yes'?' sel-yes':'')+'" type="button" data-ppv="yes">Ja</button><button class="btn vote'+(st.choice==='no'?' sel-no':'')+'" type="button" data-ppv="no">Nein</button></div>';
+      h+='<div class="pollbars">'+pollBar('Ja','yes',c.yes,c.voted)+pollBar('Nein','no',c.no,c.voted)+'</div>';
+      const yesN=people.filter(v=>v.choice==='yes').map(v=>v.name), noN=people.filter(v=>v.choice==='no').map(v=>v.name);
+      if(yesN.length) h+='<div class="pollnames"><b>Ja:</b>&nbsp;'+yesN.join(', ')+'</div>';
+      if(noN.length) h+='<div class="pollnames"><b>Nein:</b>&nbsp;'+noN.join(', ')+'</div>';
+    }
+    if(voted&&!p.closed) h+='<p class="pubnote">✓ Du hast in diesem Browser als „'+esc(st.name||'')+'" abgestimmt und kannst deine Stimme bis zum Ende ändern.</p>';
+    if(!p.closed) h+='<p class="pubnote">Du hast schon ein Konto? Dann <a href="#" data-pplogin>melde dich an</a> – so zählt deine Stimme direkt für dein Konto.</p>';
+    box.innerHTML=h;
+    box.querySelectorAll('[data-opt]').forEach(i=>i.addEventListener('change',()=>{ const id=Number(i.dataset.opt); if(!p.multiple) pubSel.clear(); if(i.checked) pubSel.add(id); else pubSel.delete(id); syncOptSel(i.closest('.pollopts')); }));
+    const sb=$("pp_send"); if(sb) sb.addEventListener('click',()=>sendPublicVote([...pubSel]));
+    box.querySelectorAll('[data-ppv]').forEach(b=>b.addEventListener('click',()=>sendPublicVote(b.dataset.ppv)));
+    box.querySelectorAll('[data-pplogin]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); showLogin(); }));
+  }
+  async function sendPublicVote(choice){ $("pp_err").textContent="";
+    const inp=$("pp_name"), name=((inp&&inp.value)||'').trim();
+    if(name.length<2){ $("pp_err").textContent='Bitte deinen Namen eintragen.'; if(inp)inp.focus(); return; }
+    if(pubPoll.kind==='multi'&&!pubPoll.multiple&&choice.length!==1){ $("pp_err").textContent='Bitte genau eine Möglichkeit wählen.'; return; }
+    if(pubPoll.kind==='multi'&&!choice.length&&!confirm('Du hast nichts angekreuzt. Als „nichts passt" abstimmen?')) return;
+    const st=pubStore();
+    const r=await api('/public/poll/vote',{method:'POST',body:{token:pubToken,name,choice,guest:st.guest||null}});
+    if(!r.ok){ const msg=(r.data&&r.data.error)||'Abstimmen fehlgeschlagen.';
+      if(r.status===404||(r.status===409&&!(r.data&&r.data.code))) await showPublicPoll(pubToken); // beendet/deaktiviert: Stand neu laden
+      $("pp_err").textContent=msg; return; }
+    pubSave({guest:r.data.guest,name,choice}); pubPoll=r.data.poll; renderPublicPoll(); renderPromo(); toast('Danke, deine Stimme ist gespeichert.');
+  }
+  // Werbung für ein eigenes Konto: Anfrage landet bei der Verwaltung (Panel „Login-Konten verwalten")
+  function renderPromo(){ const done=accessRequested();
+    $("pp_promo").classList.toggle("hidden",!pubPoll);
+    $("pp_req_done").classList.toggle("hidden",!done);
+    $("pp_req_open").classList.toggle("hidden",done);
+    if(done) $("pp_reqform").classList.add("hidden");
+  }
+  $("pp_req_open").addEventListener("click",()=>{ $("pp_reqform").classList.remove("hidden"); $("pp_req_open").classList.add("hidden");
+    const n=$("pp_req_name"); if(!n.value) n.value=pubStore().name||(($("pp_name")&&$("pp_name").value)||'').trim();
+    (n.value?$("pp_req_contact"):n).focus(); });
+  $("pp_req_send").addEventListener("click",async()=>{ $("pp_req_err").textContent="";
+    const name=$("pp_req_name").value.trim(), contact=$("pp_req_contact").value.trim();
+    if(name.length<2){ $("pp_req_err").textContent='Bitte deinen Namen eintragen.'; $("pp_req_name").focus(); return; }
+    const r=await api('/public/access-request',{method:'POST',body:{token:pubToken,name,contact}});
+    if(!r.ok){ $("pp_req_err").textContent=(r.data&&r.data.error)||'Senden fehlgeschlagen.'; return; }
+    try{ localStorage.setItem('kkk58_access_requested', String(Date.now())); }catch(_){}
+    renderPromo(); toast('Anfrage gesendet – danke!'); });
+  $("pp_tologin").addEventListener("click",()=>showLogin());
+
   function renderMatrix(){
     const box=$("matrixBox");
     if(box){
@@ -2446,16 +2692,38 @@
     if(!list.length){ box.innerHTML='<div class="pollempty">'+(polls.length&&!showClosed?'Keine offenen Abstimmungen. Über „Beendete zeigen" die alten einblenden.':'Noch keine Abstimmungen. Über „＋ Neue Abstimmung" die erste starten.')+'</div>'; return; }
     box.innerHTML=list.map(pollCardHtml).join("");
     box.querySelectorAll('[data-vote]').forEach(b=>b.addEventListener("click",()=>opStruct({type:'votePoll',id:Number(b.dataset.poll),choice:b.dataset.vote})));
+    box.querySelectorAll('[data-opt]').forEach(i=>i.addEventListener("change",()=>{ const pid=Number(i.name.slice(2)), p=polls.find(x=>x.id===pid); if(!p)return;
+      const mine=myPollChoice(p); const sel=pollDraft[pid]||(pollDraft[pid]=new Set(Array.isArray(mine)?mine:[]));
+      const id=Number(i.dataset.opt); if(!p.multiple) sel.clear(); if(i.checked) sel.add(id); else sel.delete(id);
+      syncOptSel(i.closest('.pollopts')); const hint=$("pvh"+pid); if(hint&&!/ungespeichert/.test(hint.textContent)) hint.innerHTML+=' · <b>ungespeicherte Änderung</b>'; }));
+    box.querySelectorAll('[data-pgdel]').forEach(b=>b.addEventListener("click",()=>{ const p=polls.find(x=>x.id===Number(b.dataset.pgdel)); const g=p&&(p.guests||[]).find(x=>x.gid===b.dataset.gid); if(!g)return;
+      if(confirm('Gaststimme von „'+g.name+'" aus „'+p.question+'" entfernen?')) opStruct({type:'removePollGuest',id:p.id,gid:g.gid}); }));
+    box.querySelectorAll('[data-psave]').forEach(b=>b.addEventListener("click",()=>{ const pid=Number(b.dataset.psave), p=polls.find(x=>x.id===pid); if(!p)return;
+      const mine=myPollChoice(p); const sel=pollDraft[pid]||new Set(Array.isArray(mine)?mine:[]);
+      if(!p.multiple&&sel.size!==1){ toast('Bitte genau eine Option wählen.'); return; }
+      if(!sel.size&&!confirm('Nichts angekreuzt – als „nichts passt" abstimmen?')) return;
+      delete pollDraft[pid]; opStruct({type:'votePoll',id:pid,choice:[...sel]}); toast('Stimme gespeichert.'); }));
+    box.querySelectorAll('[data-pcopy]').forEach(b=>b.addEventListener("click",()=>{ const inp=b.parentNode.querySelector('input'); inp.select(); (navigator.clipboard?navigator.clipboard.writeText(inp.value):Promise.reject()).then(()=>toast('Link kopiert.')).catch(()=>{ try{ document.execCommand('copy'); toast('Link kopiert.'); }catch(_){} }); }));
+    box.querySelectorAll('[data-ppub]').forEach(b=>b.addEventListener("click",()=>{ const on=b.dataset.on==='1'; if(!on&&!confirm('Gast-Link deaktivieren? Der bisherige Link funktioniert dann nicht mehr (abgegebene Gaststimmen bleiben erhalten).'))return; opStruct({type:'setPollPublic',id:Number(b.dataset.ppub),public:on}); }));
     box.querySelectorAll('[data-pclose]').forEach(b=>b.addEventListener("click",()=>{ const p=polls.find(x=>x.id===Number(b.dataset.pclose)); if(confirm('Abstimmung „'+(p?p.question:'')+'" jetzt beenden? Danach sind keine Stimmen mehr möglich.')) opStruct({type:'closePoll',id:Number(b.dataset.pclose)}); }));
     box.querySelectorAll('[data-pdel]').forEach(b=>b.addEventListener("click",()=>{ const p=polls.find(x=>x.id===Number(b.dataset.pdel)); if(confirm('Abstimmung „'+(p?p.question:'')+'" wirklich löschen? Alle Stimmen gehen verloren.')) opStruct({type:'removePoll',id:Number(b.dataset.pdel)}); }));
   }
   function openPollCreate(){ if(!me)return; $("pl_q").value=""; $("pl_dur").value="14"; $("pl_datewrap").style.display="none";
+    $("pl_kind").value="yesno"; $("pl_multiwrap").style.display="none"; $("pl_opts").value=""; $("pl_multiple").checked=true; $("pl_public").checked=false; $("pl_wkd").value="fr";
+    const nm=new Date(); nm.setMonth(nm.getMonth()+1); $("pl_month").value=nm.getFullYear()+'-'+String(nm.getMonth()+1).padStart(2,'0');
     const d=new Date(Date.now()+14*86400000); $("pl_date").value=d.toISOString().slice(0,10); $("pl_date").min=new Date().toISOString().slice(0,10);
     $("pl_err").textContent=""; $("polldlg").classList.remove("hidden"); setTimeout(()=>$("pl_q").focus(),50); }
   function closePollCreate(){ $("polldlg").classList.add("hidden"); }
   function savePollCreate(){ $("pl_err").textContent="";
     const q=$("pl_q").value.trim(); if(!q){ $("pl_err").textContent="Bitte eine Frage eingeben."; return; }
-    const dur=$("pl_dur").value; const op={type:'addPoll',question:q};
+    const dur=$("pl_dur").value; const op={type:'addPoll',question:q,public:$("pl_public").checked};
+    if($("pl_kind").value==="multi"){
+      const opts=[...new Set($("pl_opts").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
+      if(opts.length<2){ $("pl_err").textContent="Bitte mindestens zwei Antwortmöglichkeiten eintragen."; return; }
+      if(opts.length>31){ $("pl_err").textContent="Höchstens 31 Antwortmöglichkeiten."; return; }
+      if(opts.some(o=>o.length>80)){ $("pl_err").textContent="Eine Antwortmöglichkeit ist länger als 80 Zeichen."; return; }
+      op.kind="multi"; op.options=opts; op.multiple=$("pl_multiple").checked;
+    }
     if(dur==="custom"){ const dt=$("pl_date").value; if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){ $("pl_err").textContent="Bitte ein Enddatum wählen."; return; } op.endDate=dt; }
     else op.days=Number(dur);
     opStruct(op); closePollCreate(); toast("Abstimmung gestartet.");
@@ -2464,6 +2732,21 @@
   $("poll_show_closed").addEventListener("change",renderPolls);
   $("pl_dur").addEventListener("change",()=>{ $("pl_datewrap").style.display=$("pl_dur").value==="custom"?"":"none"; });
   $("pl_save").addEventListener("click",savePollCreate);
+  $("pl_kind").addEventListener("change",()=>{ $("pl_multiwrap").style.display=$("pl_kind").value==="multi"?"":"none"; });
+  // Alle Wochenenden eines Monats als Antwortmöglichkeiten. Ein Wochenende zählt zu dem Monat, in
+  // dem sein Samstag liegt; fromFri=true: Freitag–Sonntag, sonst Samstag–Sonntag.
+  // Beispiel September 2027 (Fr–So): Fr 03.09. – So 05.09.2027 … Fr 24.09. – So 26.09.2027
+  // (WDAY = Wochentagskürzel aus dem Kalender-Abschnitt)
+  function monthWeekends(ym,fromFri){ const [y,m]=ym.split('-').map(Number); const z=n=>String(n).padStart(2,'0'); const out=[];
+    const fmt=(d,withYear)=>WDAY[d.getDay()]+' '+z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+(withYear?d.getFullYear():'');
+    for(let d=1; d<=31; d++){ const sat=new Date(y,m-1,d); if(sat.getMonth()!==m-1)break; if(sat.getDay()!==6)continue;
+      const from=new Date(y,m-1,fromFri?d-1:d), to=new Date(y,m-1,d+1);
+      out.push(fmt(from,from.getFullYear()!==to.getFullYear())+' – '+fmt(to,true)); }
+    return out; }
+  $("pl_weekends").addEventListener("click",()=>{ const ym=$("pl_month").value; if(!/^\d{4}-\d{2}$/.test(ym)){ $("pl_err").textContent="Bitte einen Monat wählen."; return; }
+    const cur=$("pl_opts").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    const add=monthWeekends(ym,$("pl_wkd").value!=="sa").filter(x=>!cur.includes(x)); $("pl_opts").value=cur.concat(add).join("\n"); $("pl_err").textContent="";
+    if(!add.length) toast("Diese Wochenenden stehen schon in der Liste."); });
   $("pl_cancel").addEventListener("click",closePollCreate);
   $("polldlg").addEventListener("click",e=>{ if(e.target===$("polldlg"))closePollCreate(); });
 
@@ -2852,9 +3135,41 @@
     tb.querySelectorAll('[data-pw]').forEach(b=>b.addEventListener("click",async()=>{ const pw=prompt("Neues Passwort (mind. 6 Zeichen):"); if(!pw)return; const rr=await api('/users/'+b.dataset.pw+'/password',{method:'POST',body:{password:pw}}); toast(rr.ok?"Passwort geändert":((rr.data&&rr.data.error)||"Fehler")); }));
     tb.querySelectorAll('[data-inv]').forEach(b=>b.addEventListener("click",async()=>{ const rr=await api('/users/'+b.dataset.inv+'/invite',{method:'POST'}); if(rr.ok){ showInviteResult(rr.data.user.username, rr.data.invite); toast("Neuer Link erzeugt"); } else toast((rr.data&&rr.data.error)||"Fehler"); }));
     // Dropdown im Anlege-Formular befüllen (nur nicht vergebene Personen)
-    const sel=$("nu_person"); if(sel){ let o='<option value="">— keine —</option>';
-      roster.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(rr=>{ if(takenBy[rr.id]==null) o+='<option value="'+rr.id+'">'+esc(rr.name)+'</option>'; }); sel.innerHTML=o; }
+    const sel=$("nu_person"); if(sel){ const keep=sel.value; let o='<option value="">— keine —</option>';
+      roster.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(rr=>{ if(takenBy[rr.id]==null) o+='<option value="'+rr.id+'">'+esc(rr.name)+'</option>'; }); sel.innerHTML=o;
+      if([...sel.options].some(x=>x.value===keep)) sel.value=keep; }
+    renderAccessRequests(r.data.requests||[], users);
   }
+  // ----- Zugangsanfragen (kommen über die Werbung auf der Gast-Abstimmungsseite) -----
+  let pendingReqId=null;
+  const nameKeyC=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+  // Vorschlag für den Benutzernamen aus dem Namen (a–z, 0–9, . _ -; Umlaute umschreiben)
+  function suggestUsername(name){ const um={'ä':'ae','ö':'oe','ü':'ue','ß':'ss'};
+    const s=String(name||'').toLowerCase().replace(/[äöüß]/g,c=>um[c]).normalize('NFKD').replace(/[̀-ͯ]/g,'')
+      .replace(/\s+/g,'.').replace(/[^a-z0-9_.-]/g,'').replace(/\.{2,}/g,'.').replace(/^[._-]+|[._-]+$/g,'').slice(0,32);
+    return s.length>=2?s:''; }
+  function setReqHint(q){ const h=$("nu_reqhint"); if(!h)return; pendingReqId=q?q.id:null;
+    if(!q){ h.classList.add("hidden"); h.innerHTML=''; return; }
+    h.innerHTML='Konto für die Zugangsanfrage von <b>'+esc(q.name)+'</b> – Benutzername prüfen, dann „Anlegen &amp; Einladung erzeugen". <button type="button" id="nu_reqcancel" title="Nicht zur Anfrage zuordnen">×</button>';
+    h.classList.remove("hidden"); $("nu_reqcancel").addEventListener("click",()=>setReqHint(null)); }
+  function renderAccessRequests(reqs, users){ const box=$("accessReqBox"); if(!box)return;
+    $("accReqBadge").textContent=reqs.length?(' · '+reqs.length+' Zugangsanfrage'+(reqs.length===1?'':'n')):'';
+    if(pendingReqId!=null&&!reqs.some(q=>q.id===pendingReqId)) setReqHint(null);
+    if(!reqs.length){ box.innerHTML=''; return; }
+    const personOf=q=>roster.find(x=>nameKeyC(x.name)===nameKeyC(q.name))||null;
+    box.innerHTML='<div class="accreq"><h4>Zugangsanfragen über Gast-Links</h4>'+reqs.map(q=>{ const pr=personOf(q), acc=pr&&users.find(u=>u.rosterId===pr.id);
+      return '<div class="accrow"><div class="ainfo"><b>'+esc(q.name)+'</b>'+(q.contact?' · '+esc(q.contact):'')
+        +'<span class="muted2">'+fmtTs(q.at)+(q.pollQuestion?' · über „'+esc(q.pollQuestion)+'"':'')
+        +(acc?' · hat schon das Konto „'+esc(acc.username)+'" – ggf. dort einen neuen Link erzeugen':(pr?' · steht im Spielerstamm':''))+'</span></div>'
+        +'<div class="aacts"><button class="btn sm" type="button" data-areq="'+q.id+'">Konto anlegen</button><button class="btn ghost sm" type="button" data-adel="'+q.id+'">Verwerfen</button></div></div>'; }).join('')+'</div>';
+    box.querySelectorAll('[data-areq]').forEach(b=>b.addEventListener("click",()=>{ const q=reqs.find(x=>x.id===Number(b.dataset.areq)); if(!q)return;
+      $("nu_user").value=suggestUsername(q.name);
+      const pr=personOf(q), sel=$("nu_person"); if(sel) sel.value=(pr&&[...sel.options].some(o=>o.value===String(pr.id)))?String(pr.id):'';
+      setReqHint(q); $("nu_user").focus(); $("nu_user").scrollIntoView({behavior:'smooth',block:'center'}); }));
+    box.querySelectorAll('[data-adel]').forEach(b=>b.addEventListener("click",async()=>{ const q=reqs.find(x=>x.id===Number(b.dataset.adel)); if(!q||!confirm('Zugangsanfrage von „'+q.name+'" verwerfen?'))return;
+      const rr=await api('/access-requests/'+q.id,{method:'DELETE'}); if(rr.ok){ toast("Anfrage verworfen"); loadUsers(); } else toast((rr.data&&rr.data.error)||"Fehler"); }));
+  }
+  if($("adminPanel")) $("adminPanel").addEventListener("toggle",()=>{ if($("adminPanel").open&&me&&canManage(me.role)) loadUsers(); });
   function showInviteResult(username, invite){
     const link=location.origin+BASE+'/?invite='+encodeURIComponent(invite.token);
     const exp=new Date(invite.expires); const z=n=>String(n).padStart(2,"0");
@@ -2867,8 +3182,9 @@
   }
   $("nu_add").addEventListener("click",async()=>{ const body={username:$("nu_user").value.trim(),role:$("nu_role").value};
     const pv=$("nu_person")?$("nu_person").value:''; if(pv)body.rosterId=Number(pv);
+    if(pendingReqId!=null) body.requestId=pendingReqId;
     const r=await api('/users',{method:'POST',body});
-    if(r.ok){$("nu_user").value="";if($("nu_person"))$("nu_person").value="";loadUsers();showInviteResult(r.data.user.username,r.data.invite);toast("Konto angelegt");}else toast((r.data&&r.data.error)||"Fehler"); });
+    if(r.ok){$("nu_user").value="";if($("nu_person"))$("nu_person").value="";setReqHint(null);loadUsers();showInviteResult(r.data.user.username,r.data.invite);toast("Konto angelegt");}else toast((r.data&&r.data.error)||"Fehler"); });
 
   // ---------- Änderungsverlauf ----------
   let logbuf=[];
