@@ -69,7 +69,7 @@
   .mxf-input{flex:1;resize:vertical;min-height:38px;max-height:160px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink)}
   .mxf-note{font-size:.76rem;color:var(--muted);margin:6px 0 0;min-height:1em}
   .mxf-note.err{color:#b23}
-  .ovl{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px;z-index:80}
+  .ovl{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px;z-index:80;overflow-y:auto;overscroll-behavior:contain}
   .ovl .login{margin:0;width:100%;max-width:360px}
   .qrbox{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
   .qrbox img{width:210px;height:210px;display:block;margin:6px auto;image-rendering:pixelated;background:#fff;border-radius:8px}
@@ -1105,7 +1105,7 @@
         <label class="chip" title="Über einen Link können auch Personen ohne Konto mit ihrem Namen abstimmen"><input type="checkbox" id="pl_public">Gast-Link: Teilnahme ohne Anmeldung</label>
       </div>
     </div>
-    <div class="dderr err" id="pl_err"></div>
+    <div class="dderr err" id="poll_err"></div>
     <div class="ddrow">
       <button class="btn prim" id="pl_save" type="button">Abstimmung starten</button>
       <button class="btn" id="pl_cancel" type="button">Abbrechen</button>
@@ -2712,19 +2712,20 @@
     $("pl_kind").value="yesno"; $("pl_multiwrap").style.display="none"; $("pl_opts").value=""; $("pl_multiple").checked=true; $("pl_public").checked=false; $("pl_wkd").value="fr";
     const nm=new Date(); nm.setMonth(nm.getMonth()+1); $("pl_month").value=nm.getFullYear()+'-'+String(nm.getMonth()+1).padStart(2,'0');
     const d=new Date(Date.now()+14*86400000); $("pl_date").value=d.toISOString().slice(0,10); $("pl_date").min=new Date().toISOString().slice(0,10);
-    $("pl_err").textContent=""; $("polldlg").classList.remove("hidden"); setTimeout(()=>$("pl_q").focus(),50); }
+    $("poll_err").textContent=""; $("polldlg").classList.remove("hidden"); setTimeout(()=>$("pl_q").focus(),50); }
   function closePollCreate(){ $("polldlg").classList.add("hidden"); }
-  function savePollCreate(){ $("pl_err").textContent="";
-    const q=$("pl_q").value.trim(); if(!q){ $("pl_err").textContent="Bitte eine Frage eingeben."; return; }
+  function savePollCreate(){ $("poll_err").textContent="";
+    const q=$("pl_q").value.trim(); if(!q){ $("poll_err").textContent="Bitte eine Frage eingeben."; return; }
     const dur=$("pl_dur").value; const op={type:'addPoll',question:q,public:$("pl_public").checked};
     if($("pl_kind").value==="multi"){
       const opts=[...new Set($("pl_opts").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
-      if(opts.length<2){ $("pl_err").textContent="Bitte mindestens zwei Antwortmöglichkeiten eintragen."; return; }
-      if(opts.length>31){ $("pl_err").textContent="Höchstens 31 Antwortmöglichkeiten."; return; }
-      if(opts.some(o=>o.length>80)){ $("pl_err").textContent="Eine Antwortmöglichkeit ist länger als 80 Zeichen."; return; }
+      if(opts.length<2){ $("poll_err").textContent="Bitte mindestens zwei Antwortmöglichkeiten eintragen."; return; }
+      if(opts.length>31){ $("poll_err").textContent="Höchstens 31 Antwortmöglichkeiten."; return; }
+      if(opts.some(o=>o.length>80)){ $("poll_err").textContent="Eine Antwortmöglichkeit ist länger als 80 Zeichen."; return; }
       op.kind="multi"; op.options=opts; op.multiple=$("pl_multiple").checked;
     }
-    if(dur==="custom"){ const dt=$("pl_date").value; if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){ $("pl_err").textContent="Bitte ein Enddatum wählen."; return; } op.endDate=dt; }
+    if(dur==="custom"){ const dt=$("pl_date").value; if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){ $("poll_err").textContent=$("pl_date").validity.badInput?"Das Enddatum gibt es nicht (z. B. 31.02.) – bitte ein gültiges Datum wählen.":"Bitte ein Enddatum wählen."; return; }
+      const [ey,em,ed]=dt.split('-').map(Number); if(new Date(ey,em-1,ed,23,59,59)<=new Date()){ $("poll_err").textContent="Das Enddatum muss in der Zukunft liegen."; return; } op.endDate=dt; }
     else op.days=Number(dur);
     opStruct(op); closePollCreate(); toast("Abstimmung gestartet.");
   }
@@ -2743,9 +2744,9 @@
       const from=new Date(y,m-1,fromFri?d-1:d), to=new Date(y,m-1,d+1);
       out.push(fmt(from,from.getFullYear()!==to.getFullYear())+' – '+fmt(to,true)); }
     return out; }
-  $("pl_weekends").addEventListener("click",()=>{ const ym=$("pl_month").value; if(!/^\d{4}-\d{2}$/.test(ym)){ $("pl_err").textContent="Bitte einen Monat wählen."; return; }
+  $("pl_weekends").addEventListener("click",()=>{ const ym=$("pl_month").value; if(!/^\d{4}-\d{2}$/.test(ym)){ $("poll_err").textContent="Bitte einen Monat wählen."; return; }
     const cur=$("pl_opts").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-    const add=monthWeekends(ym,$("pl_wkd").value!=="sa").filter(x=>!cur.includes(x)); $("pl_opts").value=cur.concat(add).join("\n"); $("pl_err").textContent="";
+    const add=monthWeekends(ym,$("pl_wkd").value!=="sa").filter(x=>!cur.includes(x)); $("pl_opts").value=cur.concat(add).join("\n"); $("poll_err").textContent="";
     if(!add.length) toast("Diese Wochenenden stehen schon in der Liste."); });
   $("pl_cancel").addEventListener("click",closePollCreate);
   $("polldlg").addEventListener("click",e=>{ if(e.target===$("polldlg"))closePollCreate(); });
