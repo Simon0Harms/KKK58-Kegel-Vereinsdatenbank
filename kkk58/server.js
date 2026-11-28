@@ -979,7 +979,7 @@ function accessReqView(r) { return { id: r.id, name: r.name, contact: r.contact,
 function notifyAdminsAccessReq(r) {
   const link = pollLink();
   const text = '🎳 KKk58 – Zugangsanfrage\n' + r.name + ' möchte ein eigenes Konto' + (r.pollQuestion ? ' (über die Abstimmung ' + quoteDe(r.pollQuestion) + ')' : '') + '.'
-    + (r.contact ? '\nKontakt: ' + r.contact : '') + '\nAnlegen in der App unter „Login-Konten verwalten".' + (link ? '\n' + link : '');
+    + (r.contact ? '\nMatrix-ID: ' + r.contact : '') + '\nAnlegen in der App unter „Login-Konten verwalten".' + (link ? '\n' + link : '');
   for (const u of db.users) if (u.role === 'admin' && u.matrix && u.matrix.verified && u.matrix.roomId) enqueueMatrix(u.matrix.roomId, text);
 }
 function labelKey(k) { return k === 'c9' ? '9' : k === 'cK' ? 'Kränze' : k === 'cP' ? 'Pumpen' : k; }
@@ -1873,7 +1873,10 @@ function handle(req, res) {
       if (!p) return send(res, 404, { error: 'Link ungültig oder deaktiviert' });
       const name = normGuestName(body.name);
       if (name.length < POLL_GUEST_NAME_MIN) return send(res, 400, { error: 'Bitte deinen Namen angeben.' });
-      const contact = normAccessContact(body.contact);
+      // Kontakt: nur eine Matrix-ID (@name:server), optional – darüber bekommt die Person ihren Einladungslink
+      const raw = normAccessContact(body.contact);
+      const contact = raw ? validMxid(raw) : '';
+      if (raw && !contact) return send(res, 400, { error: 'Bitte eine Matrix-ID im Format @name:server angeben (z. B. @erika:matrix.org) – oder das Feld leer lassen.', code: 'mxid' });
       const nk = nameKey(name);
       const ex = db.accessRequests.find(r => nameKey(r.name) === nk);
       if (ex) { if (contact) ex.contact = contact; ex.at = Date.now(); flushDb(); return send(res, 200, { ok: true }); }

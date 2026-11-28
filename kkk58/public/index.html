@@ -426,6 +426,7 @@
   .promo .pacts{display:flex;gap:8px;flex-wrap:wrap}
   .promo .pacts .btn{flex:1 1 200px;padding:11px}
   .promo .reqform{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+  .mxhelp{font-size:.84rem;margin:-4px 0 12px} .mxhelp summary{cursor:pointer;color:var(--pine-dark);font-weight:600} .mxhelp ol{margin:6px 0;padding-left:1.3em} .mxhelp li{margin:3px 0} .mxhelp p{margin:6px 0}
   .promo .reqdone{color:var(--pine-dark);font-weight:700;margin-top:4px}
   /* Zugangsanfragen im Verwaltungs-Panel */
   .reqbadge{color:var(--pine-dark)}
@@ -582,7 +583,18 @@
       </div>
       <div class="reqform hidden" id="pp_reqform">
         <div class="fld"><label for="pp_req_name">Dein Name</label><input id="pp_req_name" type="text" maxlength="40" autocomplete="name" placeholder="Vor- und Nachname"></div>
-        <div class="fld"><label for="pp_req_contact">Wie erreichen wir dich? (optional)</label><input id="pp_req_contact" type="text" maxlength="100" placeholder="Handy, E-Mail oder Matrix-ID"></div>
+        <div class="fld"><label for="pp_req_contact">Deine Matrix-ID (optional)</label><input id="pp_req_contact" type="text" maxlength="100" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" placeholder="@name:matrix.org"></div>
+        <details class="mxhelp">
+          <summary>Was ist eine Matrix-ID und wie bekomme ich eine?</summary>
+          <p>Matrix ist ein freier, verschlüsselter Messenger – unser Verein nutzt ihn für Ankündigungen und Erinnerungen. Mit deiner Matrix-ID können wir dir den Einladungslink direkt schicken.</p>
+          <ol>
+            <li>App <b>Element</b> installieren (App Store / Google Play) oder im Browser <b>app.element.io</b> öffnen.</li>
+            <li><b>„Konto erstellen"</b> wählen. Als Server ist <b>matrix.org</b> voreingestellt – das passt.</li>
+            <li>Benutzernamen und Passwort festlegen, E-Mail bestätigen.</li>
+            <li>Deine Matrix-ID steht danach in den Einstellungen unter deinem Namen, z. B. <b>@erika:matrix.org</b>. Die trägst du hier ein.</li>
+          </ol>
+          <p>Ohne Matrix geht es auch: Feld leer lassen und uns beim nächsten Kegeln ansprechen.</p>
+        </details>
         <button class="btn" id="pp_req_send" type="button">Anfrage senden</button>
         <div class="err" id="pp_req_err" role="alert"></div>
       </div>
@@ -2562,6 +2574,7 @@
   $("pp_req_send").addEventListener("click",async()=>{ $("pp_req_err").textContent="";
     const name=$("pp_req_name").value.trim(), contact=$("pp_req_contact").value.trim();
     if(name.length<2){ $("pp_req_err").textContent='Bitte deinen Namen eintragen.'; $("pp_req_name").focus(); return; }
+    if(contact&&!/^@[^\s:]+:[^\s:]+$/.test(contact)){ $("pp_req_err").textContent='Bitte eine Matrix-ID im Format @name:server angeben (z. B. @erika:matrix.org) – oder das Feld leer lassen.'; $("pp_req_contact").focus(); return; }
     const r=await api('/public/access-request',{method:'POST',body:{token:pubToken,name,contact}});
     if(!r.ok){ $("pp_req_err").textContent=(r.data&&r.data.error)||'Senden fehlgeschlagen.'; return; }
     try{ localStorage.setItem('kkk58_access_requested', String(Date.now())); }catch(_){}
@@ -3159,7 +3172,7 @@
     if(!reqs.length){ box.innerHTML=''; return; }
     const personOf=q=>roster.find(x=>nameKeyC(x.name)===nameKeyC(q.name))||null;
     box.innerHTML='<div class="accreq"><h4>Zugangsanfragen über Gast-Links</h4>'+reqs.map(q=>{ const pr=personOf(q), acc=pr&&users.find(u=>u.rosterId===pr.id);
-      return '<div class="accrow"><div class="ainfo"><b>'+esc(q.name)+'</b>'+(q.contact?' · '+esc(q.contact):'')
+      return '<div class="accrow"><div class="ainfo"><b>'+esc(q.name)+'</b>'+(q.contact?' · Matrix: '+esc(q.contact):'')
         +'<span class="muted2">'+fmtTs(q.at)+(q.pollQuestion?' · über „'+esc(q.pollQuestion)+'"':'')
         +(acc?' · hat schon das Konto „'+esc(acc.username)+'" – ggf. dort einen neuen Link erzeugen':(pr?' · steht im Spielerstamm':''))+'</span></div>'
         +'<div class="aacts"><button class="btn sm" type="button" data-areq="'+q.id+'">Konto anlegen</button><button class="btn ghost sm" type="button" data-adel="'+q.id+'">Verwerfen</button></div></div>'; }).join('')+'</div>';
