@@ -315,9 +315,55 @@ function normTrip(src) {
     year: normTripYear(src && src.year),
     place: String((src && src.place) || '').trim().slice(0, 120),
     description: String(src && src.description == null ? '' : src.description).replace(/\r\n/g, '\n').replace(/\r/g, '\n').slice(0, TRIP_DESC_MAX),
-    period: String((src && src.period) || '').trim().slice(0, 120)
+    period: String((src && src.period) || '').trim().slice(0, 120),
+    report: normTripReport(src && src.report),
+    file: normTripFile(src && src.file)
   };
 }
+// Ausflugsbericht: Organisation, Teilnehmer (Stamm-Personen mit Namens-Snapshot oder Gäste
+// nur mit Namen) und Berichtstext. Zeilen „## …" im Text gelten als Abschnitts-Überschrift (z. B. ein Tag).
+const TRIP_REPORT_MAX = 30000;
+const TRIP_PART_MAX = 80;
+function normTripReport(r) {
+  if (!r || typeof r !== 'object') return null;
+  const seen = new Set(); const participants = [];
+  (Array.isArray(r.participants) ? r.participants : []).forEach(p => {
+    if (!p || participants.length >= TRIP_PART_MAX) return;
+    const rid = (p.rosterId != null && isFinite(Number(p.rosterId))) ? Number(p.rosterId) : null;
+    const name = String(p.name || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!name) return;
+    const key = rid != null ? 'r' + rid : 'n' + name.toLowerCase();
+    if (seen.has(key)) return; seen.add(key);
+    participants.push({ rosterId: rid, name });
+  });
+  const out = {
+    organizers: String(r.organizers || '').replace(/\s+/g, ' ').trim().slice(0, 200),
+    participants,
+    text: String(r.text == null ? '' : r.text).replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\s+$/, '').slice(0, TRIP_REPORT_MAX),
+    updatedAt: Number.isFinite(r.updatedAt) ? r.updatedAt : null,
+    updatedBy: String(r.updatedBy || '').slice(0, 80)
+  };
+  if (!out.organizers && !out.participants.length && !out.text) return null;
+  return out;
+}
+// Anhang (z. B. eingescannter Original-Bericht) liegt als Datei in TRIP_FILE_DIR, in db.json nur die Metadaten.
+const TRIP_FILE_DIR = process.env.KKK_TRIP_FILE_DIR || path.join(DATA_DIR, 'trip-files');
+const TRIP_FILE_MAX = 25 * 1024 * 1024;
+const TRIP_FILE_TYPES = { pdf: 'application/pdf', jpg: 'image/jpeg', png: 'image/png' };
+function normTripFile(f) {
+  if (!f || typeof f !== 'object') return null;
+  const stored = String(f.stored || '');
+  const m = stored.match(/^trip-\d+-[0-9a-f]{12}\.(pdf|jpg|png)$/); if (!m) return null;
+  return { stored, mime: TRIP_FILE_TYPES[m[1]], name: String(f.name || ('Bericht.' + m[1])).replace(/[\x00-\x1f"\\/]/g, '_').slice(0, 120),
+    size: Math.max(0, Math.round(Number(f.size) || 0)), uploadedAt: Number.isFinite(f.uploadedAt) ? f.uploadedAt : null, uploadedBy: String(f.uploadedBy || '').slice(0, 80) };
+}
+function tripFileType(buf) {
+  if (buf.length >= 5 && buf.slice(0, 5).toString('latin1') === '%PDF-') return 'pdf';
+  if (buf.length >= 3 && buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF) return 'jpg';
+  if (buf.length >= 8 && buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]))) return 'png';
+  return null;
+}
+function removeTripFile(f) { if (f && f.stored) { try { fs.unlinkSync(path.join(TRIP_FILE_DIR, f.stored)); } catch (_) {} } }
 // Startdatensatz für frische bzw. auf Ausflüge migrierte Datenbanken.
 // Übernommen aus „KKK 58 – Zusammenstellung der Kegelausflüge" (Stand September 2019),
 // offensichtliche Tippfehler in den Jahreszahlen der Zeitraum-Spalte korrigiert.
@@ -1000,7 +1046,7 @@ function captureCtx(op) {
     case 'renamePlace': case 'removePlace': case 'setPlaceAddress': case 'setPlaceActive': { const pl = placeById(op.id); c.name = pl ? pl.name : ''; break; }
     case 'setGamePlace': case 'deleteGame': { const g = pick(db.archive); if (g) { c.gameDate = g.date; c.gameEvent = g.event; c.oldPlace = g.placeName || placeNameById(g.placeId); } break; }
     case 'updatePrize': case 'removePrize': { const x = pick(db.prizes); c.name = x ? x.title : ''; break; }
-    case 'updateTrip': case 'removeTrip': { const x = pick(db.trips); c.name = x ? (x.year + ' ' + (x.place || '')).trim() : ''; break; }
+    case 'updateTrip': case 'removeTrip': case 'setTripReport': case 'setTripFile': { const x = pick(db.trips); c.name = x ? (x.year + ' ' + (x.place || '')).trim() : ''; break; }
     case 'updateDevelop': case 'removeDevelop': { const x = pick(db.develop); c.name = x ? ((x.date ? fmtD(x.date) : 'ohne Datum') + (x.description ? ' – ' + clip(x.description, 60) : '')) : ''; break; }
     case 'updateEvent': case 'removeEvent': { const x = pick(db.events); c.name = x ? evText(x) : ''; break; }
     case 'removePoll': case 'closePoll': case 'setPollPublic': { const x = pick(db.polls); c.name = x ? x.question : ''; break; }
@@ -1060,6 +1106,8 @@ function describeOp(op, ctx) {
     case 'addTrip': return 'Ausflug angelegt: ' + (op.trip ? (op.trip.year + ' ' + (op.trip.place || '')).trim() : '');
     case 'updateTrip': { const n = op.trip ? (op.trip.year + ' ' + (op.trip.place || '')).trim() : ''; return 'Ausflug bearbeitet: ' + n + was(ctx.name, n); }
     case 'removeTrip': return 'Ausflug gelöscht: ' + (ctx.name || '');
+    case 'setTripReport': return 'Ausflugsbericht ' + (op.trip && op.trip.report ? 'bearbeitet' : 'geleert') + ': ' + (ctx.name || '');
+    case 'setTripFile': return 'Anhang zum Ausflug ' + (ctx.name || '') + ' ' + (op.trip && op.trip.file ? 'hochgeladen: ' + op.trip.file.name : 'entfernt');
     case 'addDevelop': return 'Chronik: Eintrag angelegt (' + (op.entry && op.entry.date ? fmtD(op.entry.date) : 'ohne Datum') + (op.entry && op.entry.description ? ' – ' + clip(op.entry.description, 60) : '') + ')';
     case 'updateDevelop': return 'Chronik: Eintrag bearbeitet (' + (op.entry && op.entry.date ? fmtD(op.entry.date) : 'ohne Datum') + (op.entry && op.entry.description ? ' – ' + clip(op.entry.description, 60) : '') + ')';
     case 'removeDevelop': return 'Chronik: Eintrag gelöscht (' + (ctx.name || '') + ')';
@@ -1638,6 +1686,7 @@ function applyOp(op, user) {
     case 'addTrip': {
       if (!canManage(user.role)) return null;
       const t = normTrip(op.trip || {}); if (t.year == null) return null;
+      t.report = null; t.file = null; // Bericht/Anhang nur über setTripReport bzw. Upload
       t.id = ++db.seqTrips; db.trips.push(t);
       return { type: 'addTrip', trip: t };
     }
@@ -1650,9 +1699,22 @@ function applyOp(op, user) {
     }
     case 'removeTrip': {
       if (!canManage(user.role)) return null;
-      const b = db.trips.length; db.trips = db.trips.filter(x => x.id !== Number(op.id));
-      if (db.trips.length === b) return null;
-      return { type: 'removeTrip', id: Number(op.id) };
+      const gone = db.trips.find(x => x.id === Number(op.id)); if (!gone) return null;
+      db.trips = db.trips.filter(x => x.id !== gone.id);
+      removeTripFile(gone.file);
+      return { type: 'removeTrip', id: gone.id };
+    }
+    case 'setTripReport': {
+      if (!canManage(user.role)) return null;
+      const cur = db.trips.find(x => x.id === Number(op.id)); if (!cur) return null;
+      const src = op.report && typeof op.report === 'object' ? op.report : {};
+      // Stamm-Teilnehmer: Name serverseitig aus dem Stamm übernehmen (Snapshot), unbekannte IDs verwerfen
+      const parts = (Array.isArray(src.participants) ? src.participants : []).map(p => {
+        if (p && p.rosterId != null) { const r = db.roster.find(x => x.id === Number(p.rosterId)); return r ? { rosterId: r.id, name: r.name } : null; }
+        return p ? { rosterId: null, name: p.name } : null;
+      }).filter(Boolean);
+      cur.report = normTripReport({ organizers: src.organizers, participants: parts, text: src.text, updatedAt: Date.now(), updatedBy: personNameOf(user) || user.username });
+      return { type: 'setTripReport', id: cur.id, trip: cur };
     }
     // ----- Mitgliederentwicklung / Chronik (Anlegen/Bearbeiten/Löschen nur mit Verwaltungsrecht) -----
     case 'addDevelop': {
@@ -2091,6 +2153,56 @@ function handle(req, res) {
       broadcast({ v: db.version, op: norm, opId: body.op.opId || null, by: me.username, log: logEntry });
       send(res, 200, { ok: true, v: db.version });
     });
+  }
+
+  // ----- Ausflugsbericht: Anhang (PDF/JPG/PNG) -----
+  const mTF = api.match(/^\/trips\/(\d+)\/file$/);
+  if (mTF) {
+    const trip = db.trips.find(x => x.id === Number(mTF[1]));
+    if (!trip) return send(res, 404, { error: 'Ausflug nicht gefunden' });
+    if (req.method === 'GET') {
+      const f = trip.file; if (!f) return send(res, 404, { error: 'kein Anhang' });
+      let buf; try { buf = fs.readFileSync(path.join(TRIP_FILE_DIR, f.stored)); } catch (_) { return send(res, 404, { error: 'Datei fehlt auf dem Server' }); }
+      const ascii = f.name.replace(/[^\x20-\x7e]/g, '_');
+      res.writeHead(200, { 'Content-Type': f.mime, 'Content-Length': buf.length, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, no-store',
+        'Content-Security-Policy': 'sandbox', 'Content-Disposition': (u.searchParams.get('dl') === '1' ? 'attachment' : 'inline') + '; filename="' + ascii + '"; filename*=UTF-8\'\'' + encodeURIComponent(f.name) });
+      return res.end(buf);
+    }
+    if (req.method === 'POST' || req.method === 'DELETE') {
+      if (!sameOrigin(req)) return send(res, 403, { error: 'bad origin' });
+      if (!canManage(me.role)) return send(res, 403, { error: 'Nur mit Verwaltungsrecht' });
+      const finish = () => {
+        const norm = { type: 'setTripFile', id: trip.id, trip };
+        const logEntry = pushLog(me, norm, captureCtx({ type: 'setTripFile', id: trip.id }));
+        db.version++; saveDb();
+        broadcast({ v: db.version, op: norm, opId: null, by: me.username, log: logEntry });
+        send(res, 200, { ok: true, v: db.version, trip });
+      };
+      if (req.method === 'DELETE') { if (!trip.file) return send(res, 404, { error: 'kein Anhang' }); removeTripFile(trip.file); trip.file = null; return finish(); }
+      const declared = Number(req.headers['content-length'] || 0);
+      if (declared > TRIP_FILE_MAX) { req.resume(); return send(res, 413, { error: 'Datei zu groß (max. 25 MB)' }); }
+      let n = 0, aborted = false; const chunks = [];
+      req.on('data', d => { if (aborted) return; n += d.length; if (n > TRIP_FILE_MAX) { aborted = true; send(res, 413, { error: 'Datei zu groß (max. 25 MB)' }); req.destroy(); return; } chunks.push(d); });
+      req.on('error', () => { aborted = true; });
+      req.on('end', () => {
+        if (aborted) return;
+        const buf = Buffer.concat(chunks);
+        const ext = tripFileType(buf);
+        if (!ext) return send(res, 415, { error: 'Nur PDF, JPG oder PNG erlaubt' });
+        if (!db.trips.includes(trip)) return send(res, 404, { error: 'Ausflug nicht gefunden' });
+        const stored = 'trip-' + trip.id + '-' + crypto.randomBytes(6).toString('hex') + '.' + ext;
+        try { fs.mkdirSync(TRIP_FILE_DIR, { recursive: true, mode: 0o750 }); fs.writeFileSync(path.join(TRIP_FILE_DIR, stored), buf, { mode: 0o640 }); }
+        catch (e) { console.error(e); return send(res, 500, { error: 'Speichern fehlgeschlagen' }); }
+        let name = String(u.searchParams.get('name') || '').trim();
+        if (!name) name = 'Ausflug-' + trip.year + '.' + ext;
+        const old = trip.file;
+        trip.file = normTripFile({ stored, name, size: buf.length, uploadedAt: Date.now(), uploadedBy: personNameOf(me) || me.username });
+        removeTripFile(old);
+        finish();
+      });
+      return;
+    }
+    return send(res, 405, { error: 'method not allowed' });
   }
 
   if (api === '/log' && req.method === 'GET') return send(res, 200, { log: db.log.slice(-200).reverse() });

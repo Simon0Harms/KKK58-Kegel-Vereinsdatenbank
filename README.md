@@ -544,6 +544,31 @@ Oben erscheint eine schmale, mitscrollende Leiste mit Anlass/Datum sowie den But
 gemerkt (`localStorage`), sodass ein Tablet nach dem Neuladen direkt wieder im Eintrag-Modus
 startet. Ein Wechsel in einen anderen Reiter beendet den Fokus-Modus automatisch.
 
+## Ausflugsberichte
+
+Jeder Eintrag im Reiter **„Ausflüge"** kann einen **Bericht** tragen (Spalte „Bericht"):
+
+- **Organisation** (Freitext), **Teilnehmer** aus dem Spielerstamm (Mehrfachauswahl, auf Wunsch
+  auch ehemalige) plus **Gäste** ohne Stamm-Eintrag (ein Name pro Zeile; ein Name, der exakt einer
+  Stamm-Person entspricht, wird dieser zugeordnet). Stamm-Namen werden beim Speichern als Snapshot
+  übernommen.
+- **Berichtstext** (max. 30 000 Zeichen): eine Zeile `## Freitag, 07.12.2018` wird zur
+  Zwischenüberschrift, eine Leerzeile beginnt einen neuen Absatz. Kein HTML, alles wird escaped.
+- **Original als Anhang**: je Ausflug eine Datei (PDF, JPG oder PNG, max. 25 MB; Typ wird am
+  Dateiinhalt geprüft), z. B. der eingescannte Papierbericht. Gespeichert unter
+  `data/trip-files/` (änderbar mit `KKK_TRIP_FILE_DIR`), in `db.json` stehen nur die Metadaten.
+  Ausgeliefert über `GET /api/trips/:id/file` mit `Content-Security-Policy: sandbox`;
+  Hochladen per `POST`, Entfernen per `DELETE` auf denselben Pfad. Ersetzen oder Löschen des
+  Ausflugs entfernt die alte Datei.
+
+Lesen dürfen alle angemeldeten Konten, Bearbeiten/Hochladen nur mit **Verwaltungsrecht**.
+Änderungen erscheinen live bei allen und stehen im Änderungsverlauf (Op `setTripReport`,
+Ereignis `setTripFile`).
+
+> **Hinweis:** Das Matrix-Backup sichert nur `db.json` – die Anhänge in `data/trip-files/`
+> separat sichern. Hinter einem Reverse-Proxy ggf. das Upload-Limit anheben (nginx:
+> `client_max_body_size 30m;`), sonst scheitern größere Scans mit HTTP 413.
+
 ## Chronik / Mitgliederentwicklung
 
 Der Reiter **„Chronik"** führt die **Mitgliederentwicklung des Kegelklubs „Konus 58"** als

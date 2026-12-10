@@ -349,6 +349,27 @@
   .triptable td.tperiod{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
   .triptable td.tactions{white-space:nowrap;text-align:right}
   .triptable tbody tr:hover{background:var(--card)}
+  .triptable td.trep{white-space:nowrap}
+  .triptable td.trep .btn.has{border-color:var(--pine-dark);font-weight:700}
+  .login.tripview{max-width:760px;width:100%;margin-top:0}
+  .login.tripview label.bencheck{display:flex;text-transform:none;letter-spacing:0;font-size:.92rem;font-weight:500;color:var(--ink);margin:0}
+  .login.tripview label.bencheck input{width:18px;height:18px;padding:0;margin:0;flex:0 0 auto}
+  .login.tripview .benquick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+  .login.tripview .benquick button,.login.tripview .benquick .chip{width:auto;margin:0}
+  .tripview .trmeta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted);font-size:.88rem;margin:2px 0 10px}
+  .tripview .trorg{margin:6px 0 12px} .tripview .trorg b{font-weight:700}
+  .tripview .trbody{max-height:58vh;overflow:auto;padding-right:4px;line-height:1.5}
+  .tripview .trbody h3{font-size:1.02rem;margin:16px 0 4px;border-bottom:1px solid var(--line);padding-bottom:3px}
+  .tripview .trbody h3:first-child{margin-top:0}
+  .tripview .trbody p{margin:0 0 8px}
+  .tripview .trparts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+  .tripview .trparts span{background:var(--stripe);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.86rem}
+  .tripview .trparts span.guest{border-style:dashed}
+  .tripview .trfile{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  .tripview .trsub{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:14px}
+  .tripview .trfoot{color:var(--muted);font-size:.78rem;margin-top:8px}
+  #trp_text{font-family:inherit;min-height:260px}
+  #trp_parts.benlist{max-height:190px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
   .triptable td.ddate{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
   .triptable td.dtext{white-space:pre-wrap;min-width:200px}
   .triptable td.dcount{text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
@@ -1042,6 +1063,48 @@
   </div>
 </div>
 
+<!-- AUSFLUGSBERICHT: Anzeige -->
+<div id="tripviewdlg" class="ovl hidden">
+  <div class="login dirdlg tripview">
+    <div class="eyebrow">Ausflugsbericht</div>
+    <h1 id="trv_title">Ausflug</h1>
+    <div class="trmeta" id="trv_meta"></div>
+    <div id="trv_content"></div>
+    <div class="trfile" id="trv_file"></div>
+    <div class="trfoot" id="trv_foot"></div>
+    <div class="dderr err" id="trv_err"></div>
+    <div class="ddrow">
+      <button class="btn prim hidden" id="trv_edit" type="button">Bericht bearbeiten</button>
+      <button class="btn" id="trv_close" type="button">Schließen</button>
+    </div>
+    <input type="file" id="trv_upload" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" class="hidden">
+  </div>
+</div>
+
+<!-- AUSFLUGSBERICHT: Bearbeiten -->
+<div id="tripreportdlg" class="ovl hidden">
+  <div class="login dirdlg tripview">
+    <div class="eyebrow">Ausflugsbericht</div>
+    <h1 id="trp_title">Bericht bearbeiten</h1>
+    <div class="dirgrid">
+      <div class="fld dirfull"><label>Organisation</label><input id="trp_org" type="text" maxlength="200" placeholder="z. B. Michael Johannes und Jürgen Becker"></div>
+      <div class="fld dirfull">
+        <label>Teilnehmer aus dem Spielerstamm</label>
+        <div class="benquick"><button type="button" class="btn ghost sm" id="trp_all">alle aktiven</button><button type="button" class="btn ghost sm" id="trp_none">keine</button>
+          <label class="chip"><input type="checkbox" id="trp_inactive">ehemalige zeigen</label></div>
+        <div class="benlist" id="trp_parts"></div>
+      </div>
+      <div class="fld dirfull"><label>Weitere Teilnehmer / Gäste <span class="muted2">(nicht im Stamm, ein Name pro Zeile)</span></label><textarea id="trp_guests" rows="2"></textarea></div>
+      <div class="fld dirfull"><label>Bericht <span class="muted2">– eine Zeile mit „## “ am Anfang wird zur Zwischenüberschrift, z. B. „## Freitag, 07.12.2018“</span></label><textarea id="trp_text" rows="14"></textarea></div>
+    </div>
+    <div class="dderr err" id="trp_err"></div>
+    <div class="ddrow">
+      <button class="btn prim" id="trp_save" type="button">Speichern</button>
+      <button class="btn" id="trp_cancel" type="button">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
 <!-- KEGELORTE: Verwaltungs-Dialog -->
 <div id="placedlg" class="ovl hidden">
   <div class="login dirdlg placedlg">
@@ -1534,8 +1597,9 @@
       case 'updatePrize': { const i=prizes.findIndex(p=>p.id===op.id); if(i>=0 && op.prize) prizes[i]=op.prize; renderPrizes(); return; }
       case 'removePrize': prizes=prizes.filter(p=>p.id!==op.id); renderPrizes(); return;
       case 'addTrip': if(op.trip && !trips.some(t=>t.id===op.trip.id)) trips.push(op.trip); renderTrips(); return;
-      case 'updateTrip': { const i=trips.findIndex(t=>t.id===op.id); if(i>=0 && op.trip) trips[i]=op.trip; renderTrips(); return; }
-      case 'removeTrip': trips=trips.filter(t=>t.id!==op.id); renderTrips(); return;
+      case 'updateTrip': { const i=trips.findIndex(t=>t.id===op.id); if(i>=0 && op.trip) trips[i]=op.trip; renderTrips(); if(tripViewId===op.id) renderTripView(); return; }
+      case 'removeTrip': trips=trips.filter(t=>t.id!==op.id); renderTrips(); if(tripViewId===op.id) closeTripView(); return;
+      case 'setTripReport': case 'setTripFile': { const i=trips.findIndex(t=>t.id===op.id); if(i>=0 && op.trip) trips[i]=op.trip; renderTrips(); if(tripViewId===op.id) renderTripView(); return; }
       case 'addDevelop': if(op.entry && !develop.some(d=>d.id===op.entry.id)) develop.push(op.entry); renderDevelop(); return;
       case 'updateDevelop': { const i=develop.findIndex(d=>d.id===op.id); if(i>=0 && op.entry) develop[i]=op.entry; renderDevelop(); return; }
       case 'removeDevelop': develop=develop.filter(d=>d.id!==op.id); renderDevelop(); return;
@@ -2006,9 +2070,12 @@
       +'<td class="tplace">'+esc(t.place||'')+'</td>'
       +'<td class="tdesc">'+esc(t.description||'')+'</td>'
       +'<td class="tperiod">'+esc(t.period||'')+'</td>'
+      +'<td class="trep">'+(tripHasReport(t)?'<button class="btn sm has" type="button" data-trep="'+t.id+'" title="Bericht ansehen">📄 Bericht'+(t.file?' 📎':'')+'</button>':(manage?'<button class="btn ghost sm" type="button" data-trep="'+t.id+'" title="Bericht anlegen">＋ Bericht</button>':''))+'</td>'
       +(manage?'<td class="tactions"><button class="btn sm" type="button" data-tedit="'+t.id+'">Bearbeiten</button> <button class="btn warn sm" type="button" data-tdel="'+t.id+'">Löschen</button></td>':'')
       +'</tr>').join("");
-    box.innerHTML='<div class="tablewrap"><table class="triptable"><thead><tr><th>Jahr</th><th>Ort</th><th>Beschreibung</th><th>Zeitraum</th>'+(manage?'<th></th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+    box.innerHTML='<div class="tablewrap"><table class="triptable"><thead><tr><th>Jahr</th><th>Ort</th><th>Beschreibung</th><th>Zeitraum</th><th>Bericht</th>'+(manage?'<th></th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+    box.querySelectorAll('[data-trep]').forEach(b=>b.addEventListener("click",e=>{ e.preventDefault(); const id=Number(b.dataset.trep); const t=trips.find(x=>x.id===id);
+      if(t&&!tripHasReport(t)) openTripReportEdit(id); else openTripView(id); }));
     box.querySelectorAll('[data-tedit]').forEach(b=>b.addEventListener("click",e=>{ e.preventDefault(); openTripEdit(Number(b.dataset.tedit)); }));
     box.querySelectorAll('[data-tdel]').forEach(b=>b.addEventListener("click",e=>{ e.preventDefault(); const t=trips.find(x=>x.id===Number(b.dataset.tdel));
       if(confirm('Ausflug „'+(t?(t.year+' '+(t.place||'')).trim():'')+'" wirklich löschen?')) opStruct({type:'removeTrip',id:Number(b.dataset.tdel)}); }));
@@ -2030,6 +2097,91 @@
   }
   $("trip_add").addEventListener("click",()=>openTripEdit(null));
   $("trip_desc").addEventListener("change",renderTrips);
+  // ----- Ausflugsbericht -----
+  let tripViewId=null, tripRepId=null;
+  function tripHasReport(t){ return !!(t && (t.report || t.file)); }
+  function tripLabel(t){ return t ? (t.year+' '+(t.place||'')).trim() : ''; }
+  function fmtBytes(n){ n=Number(n)||0; return n>=1048576 ? (n/1048576).toFixed(1).replace('.',',')+' MB' : Math.max(1,Math.round(n/1024))+' KB'; }
+  function fmtTs(ts){ if(!ts) return ''; const d=new Date(ts); return d.toLocaleDateString('de-DE')+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}); }
+  // Berichtstext → HTML: „## …" = Überschrift, Leerzeile = neuer Absatz, Zeilenumbruch bleibt erhalten. Alles escaped.
+  function tripTextHtml(txt){ const out=[]; let para=[];
+    const flush=()=>{ if(para.length){ out.push('<p>'+para.map(esc).join('<br>')+'</p>'); para=[]; } };
+    String(txt||'').split('\n').forEach(line=>{ const m=line.match(/^\s*##\s*(.*)$/);
+      if(m){ flush(); if(m[1].trim()) out.push('<h3>'+esc(m[1].trim())+'</h3>'); }
+      else if(!line.trim()) flush(); else para.push(line); });
+    flush(); return out.join(''); }
+  function openTripView(id){ tripViewId=id; $("trv_err").textContent=""; renderTripView(); $("tripviewdlg").classList.remove("hidden"); }
+  function closeTripView(){ $("tripviewdlg").classList.add("hidden"); tripViewId=null; }
+  function renderTripView(){ const t=trips.find(x=>x.id===tripViewId); if(!t){ closeTripView(); return; }
+    const manage=!!(me&&effManage()); const r=t.report||{};
+    $("trv_title").textContent='Ausflug '+tripLabel(t);
+    $("trv_meta").innerHTML=[t.period?'<span>📅 '+esc(t.period)+'</span>':'', t.description?'<span>'+esc(t.description)+'</span>':''].join('');
+    let h='';
+    if(r.organizers) h+='<div class="trorg"><b>Organisation:</b> '+esc(r.organizers)+'</div>';
+    if(r.text) h+='<div class="trbody">'+tripTextHtml(r.text)+'</div>';
+    if(r.participants&&r.participants.length){ h+='<div class="trsub">Teilnehmer ('+r.participants.length+')</div><div class="trparts">'
+      +r.participants.map(p=>'<span'+(p.rosterId==null?' class="guest" title="Gast / nicht im Stamm"':'')+'>'+esc(p.name)+'</span>').join('')+'</div>'; }
+    if(!h) h='<div class="prizeempty">Noch kein Berichtstext.'+(manage?' Über „Bericht bearbeiten" anlegen.':'')+'</div>';
+    $("trv_content").innerHTML=h;
+    let f='';
+    if(t.file){ const href=BASE+'/api/trips/'+t.id+'/file';
+      f+='<span>📎 Original: <b>'+esc(t.file.name)+'</b> <span class="muted2">('+fmtBytes(t.file.size)+')</span></span>'
+        +'<a class="btn sm" href="'+href+'" target="_blank" rel="noopener">Öffnen</a><a class="btn ghost sm" href="'+href+'?dl=1">⬇ Herunterladen</a>';
+      if(manage) f+='<button class="btn ghost sm" type="button" id="trv_up">Ersetzen</button><button class="btn warn sm" type="button" id="trv_rm">Entfernen</button>';
+    } else if(manage) f+='<span class="muted2">Kein Original angehängt.</span><button class="btn sm" type="button" id="trv_up">📎 PDF/Bild anhängen</button>';
+    $("trv_file").innerHTML=f; $("trv_file").classList.toggle("hidden",!f);
+    const up=$("trv_up"); if(up) up.addEventListener("click",()=>{ $("trv_upload").value=""; $("trv_upload").click(); });
+    const rm=$("trv_rm"); if(rm) rm.addEventListener("click",removeTripFileUi);
+    const foot=[]; if(r.updatedAt) foot.push('Bericht zuletzt bearbeitet '+fmtTs(r.updatedAt)+(r.updatedBy?' von '+r.updatedBy:''));
+    if(t.file&&t.file.uploadedAt) foot.push('Anhang hochgeladen '+fmtTs(t.file.uploadedAt)+(t.file.uploadedBy?' von '+t.file.uploadedBy:''));
+    $("trv_foot").textContent=foot.join(' · ');
+    $("trv_edit").classList.toggle("hidden",!manage);
+  }
+  async function uploadTripFile(file){ const id=tripViewId; if(id==null||!file) return; $("trv_err").textContent="";
+    if(file.size>25*1024*1024){ $("trv_err").textContent="Datei zu groß (max. 25 MB)."; return; }
+    toast("Lade hoch …");
+    try{ const r=await fetch(BASE+'/api/trips/'+id+'/file?name='+encodeURIComponent(file.name),{method:'POST',credentials:'same-origin',headers:{'X-Requested-With':'fetch','Content-Type':file.type||'application/octet-stream'},body:file});
+      let d=null; try{ d=await r.json(); }catch(_){}
+      if(r.status===401) return showLogin();
+      if(!r.ok){ $("trv_err").textContent=(d&&d.error)||('Upload fehlgeschlagen (HTTP '+r.status+')'+(r.status===413?' – ggf. Upload-Limit im Reverse-Proxy erhöhen':'')); return; }
+      toast("Anhang gespeichert.");
+    }catch(_){ $("trv_err").textContent="Verbindungsproblem beim Hochladen."; } }
+  async function removeTripFileUi(){ const t=trips.find(x=>x.id===tripViewId); if(!t||!t.file) return;
+    if(!confirm('Anhang „'+t.file.name+'" wirklich entfernen?')) return;
+    const r=await api('/trips/'+t.id+'/file',{method:'DELETE'}); if(!r.ok) $("trv_err").textContent=(r.data&&r.data.error)||'Fehler'; }
+  $("trv_upload").addEventListener("change",e=>{ const f=e.target.files&&e.target.files[0]; if(f) uploadTripFile(f); });
+  $("trv_close").addEventListener("click",closeTripView);
+  $("trv_edit").addEventListener("click",()=>openTripReportEdit(tripViewId));
+
+  function renderTripParts(sel){ const showOld=$("trp_inactive").checked;
+    const list=roster.filter(p=>p.active||showOld||sel.has(p.id)).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'de'));
+    $("trp_parts").innerHTML=list.length?list.map(p=>'<label class="bencheck"><input type="checkbox" value="'+p.id+'"'+(sel.has(p.id)?' checked':'')+'> '+esc(p.name)+(p.active?'':' <span class="muted2">(ehem.)</span>')+'</label>').join(''):'<span class="muted2">Keine Personen im Stamm.</span>'; }
+  function trpSelected(){ return new Set(Array.from($("trp_parts").querySelectorAll("input:checked")).map(c=>Number(c.value))); }
+  function openTripReportEdit(id){ if(!(me&&effManage())) return; const t=trips.find(x=>x.id===id); if(!t) return;
+    tripRepId=id; const r=t.report||{}; $("trp_err").textContent="";
+    $("trp_title").textContent='Bericht: Ausflug '+tripLabel(t);
+    $("trp_org").value=r.organizers||""; $("trp_text").value=r.text||"";
+    const parts=r.participants||[]; const sel=new Set(parts.filter(p=>p.rosterId!=null).map(p=>p.rosterId));
+    $("trp_inactive").checked=parts.some(p=>{ const x=roster.find(z=>z.id===p.rosterId); return x&&!x.active; });
+    renderTripParts(sel);
+    $("trp_guests").value=parts.filter(p=>p.rosterId==null).map(p=>p.name).join("\n");
+    $("tripreportdlg").classList.remove("hidden"); setTimeout(()=>$("trp_org").focus(),50); }
+  function closeTripReportEdit(){ $("tripreportdlg").classList.add("hidden"); tripRepId=null; }
+  function saveTripReport(){ if(!(me&&effManage())||tripRepId==null){ closeTripReportEdit(); return; }
+    const text=$("trp_text").value; if(text.length>30000){ $("trp_err").textContent="Bericht zu lang (max. 30.000 Zeichen)."; return; }
+    const sel=trpSelected(); const participants=roster.filter(p=>sel.has(p.id)).map(p=>({rosterId:p.id,name:p.name}));
+    // Gast-Namen, die exakt einer Stamm-Person entsprechen, dieser zuordnen statt doppelt als Gast
+    $("trp_guests").value.split("\n").map(x=>x.trim()).filter(Boolean).forEach(n=>{ const hit=roster.find(p=>String(p.name).toLowerCase()===n.toLowerCase());
+      if(hit){ if(!participants.some(p=>p.rosterId===hit.id)) participants.push({rosterId:hit.id,name:hit.name}); } else participants.push({rosterId:null,name:n}); });
+    const id=tripRepId;
+    opStruct({type:'setTripReport',id,report:{organizers:$("trp_org").value.trim(),participants,text}});
+    closeTripReportEdit(); toast("Bericht gespeichert."); if(tripViewId!==id) openTripView(id); }
+  $("trp_inactive").addEventListener("change",()=>renderTripParts(trpSelected()));
+  $("trp_all").addEventListener("click",()=>{ const s=trpSelected(); roster.filter(p=>p.active).forEach(p=>s.add(p.id)); renderTripParts(s); });
+  $("trp_none").addEventListener("click",()=>renderTripParts(new Set()));
+  $("trp_save").addEventListener("click",saveTripReport);
+  $("trp_cancel").addEventListener("click",closeTripReportEdit);
+
   $("tp_save").addEventListener("click",saveTripEdit);
   $("tp_cancel").addEventListener("click",closeTripEdit);
   $("tripdlg").addEventListener("click",e=>{ if(e.target===$("tripdlg"))closeTripEdit(); });
