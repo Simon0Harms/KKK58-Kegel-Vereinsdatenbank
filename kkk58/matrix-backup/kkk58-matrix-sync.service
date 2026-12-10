@@ -1,5 +1,5 @@
 [Unit]
-Description=KKk58 Matrix-Sidecar (Protokoll + verschlüsseltes Backup)
+Description=KKK58 Matrix-Sidecar (Protokoll + verschlüsseltes Backup)
 After=network-online.target
 Wants=network-online.target
 

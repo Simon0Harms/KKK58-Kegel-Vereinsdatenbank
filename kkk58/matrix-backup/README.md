@@ -1,4 +1,4 @@
-# KKk58 Matrix-Sidecar
+# KKK58 Matrix-Sidecar
 
 Protokolliert jede Änderung der Vereinsdatenbank in einen Matrix-Raum und lädt nach
 Änderungen ein **Ende-zu-Ende-verschlüsseltes Backup** (`db.json`, gzip) hoch – nur
@@ -6,7 +6,7 @@ für die Raummitglieder lesbar.
 
 ## Warum ein separater Dienst?
 
-Die KKk58-App ist bewusst **abhängigkeitsfreies Node.js**. Echte E2E-Verschlüsselung
+Die KKK58-App ist bewusst **abhängigkeitsfreies Node.js**. Echte E2E-Verschlüsselung
 (Matrix/Olm) ist damit nicht umsetzbar. Dieser kleine **Python-Dienst** nutzt
 `matrix-nio` und läuft **neben** der App. Er **liest nur** die von der App
 geschriebene Datei `data/db.json` – die App selbst wird nicht verändert.

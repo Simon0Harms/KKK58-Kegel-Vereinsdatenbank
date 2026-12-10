@@ -1,7 +1,7 @@
 {
   "name": "kkk58-vereinsdb",
   "version": "1.0.0",
-  "description": "KKk58 Vereinsdatenbank – gemeinsame Anschreibliste mit Login und Live-Sync (ohne externe Abhängigkeiten)",
+  "description": "KKK58 Vereinsdatenbank – gemeinsame Anschreibliste mit Login und Live-Sync (ohne externe Abhängigkeiten)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

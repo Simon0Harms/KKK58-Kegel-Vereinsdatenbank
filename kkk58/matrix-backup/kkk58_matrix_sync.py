@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-KKk58 Matrix-Sidecar
+KKK58 Matrix-Sidecar
 ====================
-Protokolliert jede Änderung der KKk58-Vereinsdatenbank in einen Matrix-Raum und
+Protokolliert jede Änderung der KKK58-Vereinsdatenbank in einen Matrix-Raum und
 lädt nach Änderungen ein Ende-zu-Ende-verschlüsseltes Backup (db.json) hoch.
 
 Der Dienst LIEST nur die von der Node-App geschriebene Datei ``data/db.json`` –
@@ -114,7 +114,7 @@ class Config:
         self.state_file = env("KKK_MATRIX_STATE", "/opt/kkk58/matrix-store/sidecar-state.json")
         self.poll_seconds = int(env("KKK_POLL_SECONDS", "15"))
         self.backup_interval = int(env("KKK_BACKUP_MIN_INTERVAL", "300"))  # Sek.; 0 = nach jeder Änderung
-        self.device_name = env("KKK_MATRIX_DEVICE_NAME", "KKk58-Backup")
+        self.device_name = env("KKK_MATRIX_DEVICE_NAME", "KKK58-Backup")
         self.require_encryption = env("KKK_REQUIRE_ENCRYPTION", "1") != "0"
         self.max_lines = int(env("KKK_MAX_LOG_LINES", "40"))  # max. Zeilen pro Protokoll-Nachricht
         # Nachrichten-Feed für die Webapp-Unterseite „Matrix-Raum": entschlüsselte
@@ -211,9 +211,9 @@ def build_message(lines, max_lines):
     total = len(lines)
     if total > max_lines:
         shown = lines[-max_lines:]
-        head = f"🎳 KKk58 – {total} Änderungen (letzte {max_lines}):"
+        head = f"🎳 KKK58 – {total} Änderungen (letzte {max_lines}):"
         return head + "\n" + "\n".join(shown)
-    head = f"🎳 KKk58 – {total} Änderung" + ("en" if total != 1 else "") + ":"
+    head = f"🎳 KKK58 – {total} Änderung" + ("en" if total != 1 else "") + ":"
     return head + "\n" + "\n".join(lines)
 
 
@@ -531,7 +531,7 @@ class MatrixSync:
             self._undecrypt_notice[rid] = now
             await self.client.room_send(rid, "m.room.message",
                                         {"msgtype": "m.notice",
-                                         "body": "🎳 KKk58: Deine Nachricht konnte ich nicht entschlüsseln "
+                                         "body": "🎳 KKK58: Deine Nachricht konnte ich nicht entschlüsseln "
                                                  "(vermutlich vor meinem Beitritt gesendet). Bitte schicke sie noch einmal."},
                                         ignore_unverified_devices=True)
         except Exception as e:

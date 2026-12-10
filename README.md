@@ -1,4 +1,4 @@
-# KKk58 – Vereinsdatenbank (Anschreibliste)
+# KKK58 – Vereinsdatenbank (Anschreibliste)
 
 Gemeinsame, mehrbenutzerfähige Anschreibliste:
 
@@ -128,7 +128,7 @@ Beim Proxy-Host für `nas.9w33icj4tty8y27z.myfritz.net` in den Reiter
 **Advanced / Custom Nginx Configuration** eintragen (IP der App-LXC einsetzen):
 
 ```nginx
-# --- KKk58 Vereinsdatenbank unter /kkk58 ---
+# --- KKK58 Vereinsdatenbank unter /kkk58 ---
 location /kkk58 {
     proxy_pass http://APP_LXC_IP:3000;
 
@@ -355,18 +355,18 @@ Disziplin-Format (`b1/b2/s1/s2`) ins Bahn-Format.
 - Im Tab **„Archiv"** werden alle gespeicherten Spiele (neueste zuerst) als Karten gezeigt;
   ein Klick öffnet die schreibgeschützte Detailansicht. **Löschen aus dem Archiv** nur **Admin**.
 - Der Button **„⬇ Alle Spiele als HTML exportieren"** (oben im Archiv-Tab) lädt eine
-  **eigenständige HTML-Datei** herunter (`KKk58-Archiv-JJJJ-MM-TT.html`, CSS eingebettet,
+  **eigenständige HTML-Datei** herunter (`KKK58-Archiv-JJJJ-MM-TT.html`, CSS eingebettet,
   offline nutzbar und druckbar). Sie enthält eine Kopf-Zusammenfassung, die Gesamtstatistik
   und alle Spiele chronologisch mit voller Detailtabelle (inkl. Ankunft und Kasse).
   Der Export wird **serverseitig** aus denselben Daten erzeugt (`GET /api/export`).
 - Der Button **„⬇ Datenbank herunterladen (JSON)"** (ebenfalls oben im Archiv-Tab) lädt die
-  komplette Vereinsdatenbank als JSON herunter (`KKk58-Datenbank-JJJJ-MM-TT.json`). Er ist für
+  komplette Vereinsdatenbank als JSON herunter (`KKK58-Datenbank-JJJJ-MM-TT.json`). Er ist für
   **alle angemeldeten Rollen** verfügbar. Diese Fassung ist **bereinigt**: Passwort-Hashes und
   -Salts der Konten sowie die Einladungs-Tokens (Einmal-Login) sind **entfernt** – Konten
   erscheinen nur mit `id`, `username`, `role`, `createdAt`, `rosterId`, `mustChangePassword`.
   Endpunkt `GET /api/db` (angemeldet).
 - Für **Admins** erscheint zusätzlich **„⬇ Voll-Sicherung (mit Zugangsdaten)"**
-  (`KKk58-Datenbank-JJJJ-MM-TT-voll.json`, Endpunkt `GET /api/db?full=1`). Diese Sicherung
+  (`KKK58-Datenbank-JJJJ-MM-TT-voll.json`, Endpunkt `GET /api/db?full=1`). Diese Sicherung
   enthält **Passwort-Hashes/Salts und Einladungs-Tokens** und ist damit restaurierbar, aber
   sensibel – bitte nur geschützt aufbewahren. Nicht-Admins erhalten auf `full=1` **403**.
   Beiden Downloads wird ein Feld `_export` (Zeitpunkt, Ersteller, `full`, `version`) angehängt.
@@ -827,14 +827,14 @@ abhängigkeitsfreie Node-App unverändert. Einrichtung siehe `matrix-backup/READ
 ## Matrix-Login (Anmeldung per Login-Link)
 
 Wer den Sidecar betreibt, kann sich **statt per Passwort** über einen Login-Link
-anmelden, den der KKk58-Bot in einen persönlichen Matrix-Chat schickt.
+anmelden, den der KKK58-Bot in einen persönlichen Matrix-Chat schickt.
 
 **Einrichten (je Mitglied, einmalig):**
 
 1. In der App **oben auf den eigenen Namen** klicken → **Matrix-Login** →
    **„Bestätigungscode erzeugen"**. Die App zeigt einen Code der Form `KKK-XXXX-XXXX`
    (plus Bot-MXID und `matrix.to`-Link), **5 Minuten** gültig.
-2. Im Matrix-Client einen **neuen privaten Chat mit dem KKk58-Bot** starten und ihm den
+2. Im Matrix-Client einen **neuen privaten Chat mit dem KKK58-Bot** starten und ihm den
    Code als **erste Nachricht** schicken – erst dadurch entsteht der Raum. Der Sidecar
    nimmt die Einladung automatisch an (nach spätestens einem Poll-Intervall, Standard
    15 s) und liest die Nachricht aus der Raum-Historie.

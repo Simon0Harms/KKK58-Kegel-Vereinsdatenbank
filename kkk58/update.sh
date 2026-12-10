@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update der KKk58 Vereinsdatenbank. Als root ausführen.
+# Update der KKK58 Vereinsdatenbank. Als root ausführen.
 #   kkk58-update            # neuester Commit des Branches (Standard: main)
 #   kkk58-update <ref>      # bestimmter Tag/Commit/Branch
 #   kkk58-update --no-os    # ohne Betriebssystem-Update (auch: KKK_OS_UPDATE=0)
@@ -35,7 +35,7 @@ KEEP=10
 die() { echo "!! $*" >&2; exit 1; }
 [ "$(id -u)" -eq 0 ] || die "Bitte als root ausführen."
 for c in git curl tar; do command -v "$c" >/dev/null || die "'$c' fehlt (apt install $c)."; done
-[ -f "$APP_DIR/server.js" ] || die "$APP_DIR/server.js nicht gefunden – ist KKk58 dort installiert? (KKK_DIR setzen)"
+[ -f "$APP_DIR/server.js" ] || die "$APP_DIR/server.js nicht gefunden – ist KKK58 dort installiert? (KKK_DIR setzen)"
 
 # --- Betriebssystem aktualisieren (Debian/Ubuntu im LXC) ---
 OS_CHANGED=0

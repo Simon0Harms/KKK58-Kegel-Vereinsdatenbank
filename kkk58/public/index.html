@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KKk58 – Vereinsdatenbank</title>
+<title>KKK58 – Vereinsdatenbank</title>
 <script>
   (function(){
     try{
@@ -584,12 +584,12 @@
 <div id="view_pollpub" class="hidden">
   <div class="pubwrap">
     <div class="pubcard">
-      <div class="eyebrow">KKk58 · Abstimmung</div>
+      <div class="eyebrow">KKK58 · Abstimmung</div>
       <div id="pp_box">Abstimmung wird geladen …</div>
       <div id="pp_err" class="err" role="alert"></div>
     </div>
     <div class="pubcard promo" id="pp_promo">
-      <h2>Hol dir dein eigenes KKk58-Konto</h2>
+      <h2>Hol dir dein eigenes KKK58-Konto</h2>
       <p style="margin:0">Mit eigenem Zugang hast du alles rund ums Kegeln an einem Ort:</p>
       <ul>
         <li><b>Abstimmungen</b> mit einem Klick – ohne jedes Mal deinen Namen einzutippen</li>
@@ -645,7 +645,7 @@
     <p style="color:var(--muted);font-size:.82rem;margin:12px 0 0;line-height:1.5">
       <b>Matrix-Login:</b> Wenn du magst, kannst du dich künftig auch ganz ohne Passwort anmelden.
       Verknüpfe dazu später unter <b>Konto → Matrix-Login</b> (Klick auf deinen Namen oben) einen
-      privaten Chat mit dem KKk58-Bot, indem du ihm den angezeigten Code schickst; danach lässt du dir zum Anmelden einfach einen Login-Link
+      privaten Chat mit dem KKK58-Bot, indem du ihm den angezeigten Code schickst; danach lässt du dir zum Anmelden einfach einen Login-Link
       (5 Minuten gültig) per Matrix schicken.
     </p>
   </div>
@@ -657,7 +657,7 @@
     <div class="eyebrow">Konto</div>
     <h1>Konto</h1>
 
-    <p class="mxintro" style="margin:0 0 10px">Verknüpfe deinen persönlichen KKk58-Bot-Chat, um dir künftig einen Login-Link (5 Minuten gültig) statt eines Passworts schicken zu lassen.</p>
+    <p class="mxintro" style="margin:0 0 10px">Verknüpfe deinen persönlichen KKK58-Bot-Chat, um dir künftig einen Login-Link (5 Minuten gültig) statt eines Passworts schicken zu lassen.</p>
     <button id="mx_open" type="button" class="btn ghost" style="width:100%">Matrix-Login</button>
 
     <button id="pw_open" type="button" class="btn ghost" style="width:100%;margin-top:8px">Passwort ändern</button>
@@ -688,7 +688,7 @@
   <div class="login">
     <div class="eyebrow">Konto · Matrix-Login</div>
     <h1>Matrix-Login</h1>
-    <p class="mxintro">Erzeuge einen Code und schicke ihn dem KKk58-Bot in einem privaten Chat, um dir künftig einen Login-Link (5 Minuten gültig) statt eines Passworts schicken zu lassen.</p>
+    <p class="mxintro">Erzeuge einen Code und schicke ihn dem KKK58-Bot in einem privaten Chat, um dir künftig einen Login-Link (5 Minuten gültig) statt eines Passworts schicken zu lassen.</p>
     <div id="mx_status" class="mxstatus"></div>
 
     <div id="mx_linkbox">
@@ -697,7 +697,7 @@
         <div class="mxcode" id="mx_code"></div>
         <button id="mx_copy" type="button" class="btn ghost" style="width:100%">Code kopieren</button>
         <ol class="mxsteps" style="margin-top:12px">
-          <li>Starte in deinem Matrix-Client einen <b>neuen privaten Chat</b> mit dem KKk58-Bot<span id="mx_botname"></span><a id="mx_botlink" class="hidden" href="#" target="_blank" rel="noopener"> – hier öffnen</a>.</li>
+          <li>Starte in deinem Matrix-Client einen <b>neuen privaten Chat</b> mit dem KKK58-Bot<span id="mx_botname"></span><a id="mx_botlink" class="hidden" href="#" target="_blank" rel="noopener"> – hier öffnen</a>.</li>
           <li>Schicke ihm den Code als <b>erste Nachricht</b> – damit entsteht der Chat, der Bot tritt automatisch bei.</li>
           <li>Fertig – Raum und Matrix-ID werden übernommen und im Verzeichnis eingetragen.</li>
         </ol>
@@ -2028,7 +2028,7 @@
     const dstr=stamp.toLocaleDateString('de-DE',{day:'2-digit',month:'long',year:'numeric'});
     return '<!doctype html>\n<html lang="de"><head><meta charset="utf-8">'
       +'<meta name="viewport" content="width=device-width, initial-scale=1">'
-      +'<title>KKk58 – Ausgelobte Preise</title><style>'
+      +'<title>KKK58 – Ausgelobte Preise</title><style>'
       +':root{color-scheme:light}'
       +'*{box-sizing:border-box}'
       +'body{margin:0;font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1a1a1a;background:#f4f4f5}'
@@ -2049,11 +2049,11 @@
       +'<header><div class="club">Kegelklub KONUS 58</div><h1>Ausgelobte Preise des Vereins</h1>'
       +'<div class="meta">Stand: '+esc(dstr)+' · '+prizes.length+' '+(prizes.length===1?'Preis':'Preise')+'</div></header>'
       +'<main>'+(prizes.length?items:'<p class="empty">Noch keine Preise eingetragen.</p>')+'</main>'
-      +'<footer>Erstellt aus der KKk58-Vereinsdatenbank</footer>'
+      +'<footer>Erstellt aus der KKK58-Vereinsdatenbank</footer>'
       +'</div></body></html>';
   }
   $("prize_export").addEventListener("click",()=>{ if(!prizes.length){toast("Keine Einträge.");return;}
-    dlBlob(prizeExportHtml(),'text/html;charset=utf-8','KKk58-Preise-'+new Date().toISOString().slice(0,10)+'.html'); toast('HTML-Datei erstellt.'); });
+    dlBlob(prizeExportHtml(),'text/html;charset=utf-8','KKK58-Preise-'+new Date().toISOString().slice(0,10)+'.html'); toast('HTML-Datei erstellt.'); });
   $("pz_save").addEventListener("click",savePrizeEdit);
   $("pz_cancel").addEventListener("click",closePrizeEdit);
   $("prizedlg").addEventListener("click",e=>{ if(e.target===$("prizedlg"))closePrizeEdit(); });
@@ -2190,7 +2190,7 @@
     const csvCell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
     const rows=tripsSorted().map(t=>[t.year,t.place,t.description,t.period].map(csvCell).join(';'));
     const csv='﻿'+[head.map(csvCell).join(';')].concat(rows).join('\r\n');
-    dlBlob(csv,'text/csv;charset=utf-8','KKk58-Kegelausfluege-'+new Date().toISOString().slice(0,10)+'.csv'); toast('CSV erstellt.'); });
+    dlBlob(csv,'text/csv;charset=utf-8','KKK58-Kegelausfluege-'+new Date().toISOString().slice(0,10)+'.csv'); toast('CSV erstellt.'); });
 
   // ---------- Kegelorte (Spielorte) ----------
   function placesSorted(){ return places.slice().sort((a,b)=>(a.active===b.active)?a.name.localeCompare(b.name):(a.active?-1:1)); }
@@ -2332,7 +2332,7 @@
     const csvCell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
     const rows=developSorted().map(d=>[d.date,d.description,d.count==null?'':d.count].map(csvCell).join(';'));
     const csv='﻿'+[head.map(csvCell).join(';')].concat(rows).join('\r\n');
-    dlBlob(csv,'text/csv;charset=utf-8','KKk58-Mitgliederentwicklung-'+new Date().toISOString().slice(0,10)+'.csv'); toast('CSV erstellt.'); });
+    dlBlob(csv,'text/csv;charset=utf-8','KKK58-Mitgliederentwicklung-'+new Date().toISOString().slice(0,10)+'.csv'); toast('CSV erstellt.'); });
 
   // ---------- Kalender / Termine ----------
   let calEditId=null;
@@ -2564,14 +2564,14 @@
   }
   // Zeilen auf 73 Zeichen falten (RFC 5545), fortgesetzte Zeilen mit führendem Leerzeichen
   function icsFold(s){ return s.split("\r\n").map(line=>{ if(line.length<=73)return line; let out="",rest=line; while(rest.length>73){ out+=rest.slice(0,73)+"\r\n "; rest=rest.slice(73);} return out+rest; }).join("\r\n"); }
-  function icsWrap(body){ return icsFold("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//KKk58//Kalender//DE\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n"+body+"END:VCALENDAR\r\n"); }
+  function icsWrap(body){ return icsFold("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//KKK58//Kalender//DE\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n"+body+"END:VCALENDAR\r\n"); }
   function downloadEventIcal(id){ const ev=events.find(x=>x.id===id); if(!ev){toast("Termin nicht gefunden.");return;}
-    dlBlob(icsWrap(icsVevent(ev)),"text/calendar;charset=utf-8","KKk58-Termin-"+ev.date+".ics"); toast("iCal erstellt."); }
+    dlBlob(icsWrap(icsVevent(ev)),"text/calendar;charset=utf-8","KKK58-Termin-"+ev.date+".ics"); toast("iCal erstellt."); }
   function downloadAllIcal(){ let body="";
     events.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(ev=>{body+=icsVevent(ev);});
     if(calShowBd()) roster.filter(r=>r.active!==false && r.geburtsdatum).forEach(r=>{body+=icsBirthdayVevent(r);});
     if(!body){toast("Keine Termine.");return;}
-    dlBlob(icsWrap(body),"text/calendar;charset=utf-8","KKk58-Kalender-"+new Date().toISOString().slice(0,10)+".ics"); toast("iCal erstellt."); }
+    dlBlob(icsWrap(body),"text/calendar;charset=utf-8","KKK58-Kalender-"+new Date().toISOString().slice(0,10)+".ics"); toast("iCal erstellt."); }
   $("cal_ical_all").addEventListener("click",downloadAllIcal);
 
   // ---------- Abstimmungen (Ja/Nein oder Auswahl) ----------
@@ -2672,7 +2672,7 @@
       $("pp_box").innerHTML='<h1>Abstimmung nicht gefunden</h1><p class="pubmeta">Den Link gibt es nicht (mehr) oder der Gast-Link wurde deaktiviert. Frag am besten bei der Person nach, die ihn dir geschickt hat.</p><p class="pubnote"><a href="#" data-pplogin>Zur Anmeldung für Mitglieder</a></p>';
       $("pp_box").querySelectorAll('[data-pplogin]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); showLogin(); }));
       renderPromo(); return; }
-    pubPoll=r.data.poll; document.title='KKk58 – Abstimmung';
+    pubPoll=r.data.poll; document.title='KKK58 – Abstimmung';
     const st=pubStore(); pubSel=new Set(Array.isArray(st.choice)?st.choice:[]);
     renderPublicPoll(); renderPromo();
   }
@@ -2926,7 +2926,7 @@
     const csvCell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
     const rows=list.map(r=>cols.map(c=>csvCell(r[c])).join(';'));
     const csv='\ufeff'+[head.map(csvCell).join(';')].concat(rows).join('\r\n');
-    dlBlob(csv,'text/csv;charset=utf-8','KKk58-Mitgliederverzeichnis-'+new Date().toISOString().slice(0,10)+'.csv'); toast('CSV erstellt.'); });
+    dlBlob(csv,'text/csv;charset=utf-8','KKK58-Mitgliederverzeichnis-'+new Date().toISOString().slice(0,10)+'.csv'); toast('CSV erstellt.'); });
   $("dir_vcf").addEventListener("click",()=>{ const list=dirCurrentList(); let vcf='';
     list.forEach(r=>{ vcf+='BEGIN:VCARD\r\nVERSION:3.0\r\n'; vcf+='FN:'+(r.name||'').replace(/[\r\n]/g,' ')+'\r\n';
       if(r.telefonPrivat)vcf+='TEL;TYPE=HOME,VOICE:'+r.telefonPrivat+'\r\n';
@@ -2939,7 +2939,7 @@
       if(r.mxid)vcf+='IMPP:matrix:'+r.mxid+'\r\n';
       vcf+='END:VCARD\r\n'; });
     if(!vcf){toast('Keine Einträge.');return;}
-    dlBlob(vcf,'text/vcard;charset=utf-8','KKk58-Mitglieder-'+new Date().toISOString().slice(0,10)+'.vcf'); toast('vCard erstellt.'); });
+    dlBlob(vcf,'text/vcard;charset=utf-8','KKK58-Mitglieder-'+new Date().toISOString().slice(0,10)+'.vcf'); toast('vCard erstellt.'); });
 
   // ---------- Archiv ----------
   async function loadArchive(){ $("arcDetail").classList.add("hidden"); $("arcList").classList.remove("hidden"); $("arcToolbar").style.display="";
@@ -2962,7 +2962,7 @@
       if(!r.ok){ toast(r.status===401?'Bitte neu anmelden':'Export fehlgeschlagen'); return; }
       const blob=await r.blob(); const url=URL.createObjectURL(blob);
       const a=document.createElement('a'); a.href=url;
-      a.download='KKk58-Archiv-'+new Date().toISOString().slice(0,10)+'.html';
+      a.download='KKK58-Archiv-'+new Date().toISOString().slice(0,10)+'.html';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),2000); toast('Export erstellt.');
     }catch(_){ toast('Export fehlgeschlagen'); }
@@ -2976,7 +2976,7 @@
       if(!r.ok){ toast(r.status===401?'Bitte neu anmelden':(r.status===403?'Keine Berechtigung':'Download fehlgeschlagen')); return; }
       const blob=await r.blob(); const url=URL.createObjectURL(blob);
       const a=document.createElement('a'); a.href=url;
-      a.download='KKk58-Datenbank-'+new Date().toISOString().slice(0,10)+(full?'-voll':'')+'.json';
+      a.download='KKK58-Datenbank-'+new Date().toISOString().slice(0,10)+(full?'-voll':'')+'.json';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),2000); toast('Datenbank heruntergeladen.');
     }catch(_){ toast('Download fehlgeschlagen'); }

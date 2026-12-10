@@ -1,6 +1,6 @@
 'use strict';
 /*
- * KKk58 Vereinsdatenbank – abhängigkeitsfreier Node-Server (nur Bordmittel).
+ * KKK58 Vereinsdatenbank – abhängigkeitsfreier Node-Server (nur Bordmittel).
  * - Mitglieder-Login (scrypt-Hash, signiertes Cookie)
  * - Spielerstamm (Personen), aus dem beim Anschreiben gewählt wird
  * - Eine gemeinsame Live-Anschreibliste, Live-Sync per SSE
@@ -750,13 +750,13 @@ function handleMatrixInboxEntry(m) {
   if (mxSenderBlocked(key)) return; // gesperrt: auch keine Antwort mehr
   const h = hmacHex(code), now = Date.now();
   const user = db.users.find(u => u.matrixPending && u.matrixPending.expires > now && eqHex(h, u.matrixPending.codeHash));
-  if (!user) { mxSenderFail(key); enqueueMatrix(roomId, '🎳 KKk58 – Verknüpfung\nDieser Code ist unbekannt oder abgelaufen. Bitte in der App einen neuen Code erzeugen.'); return; }
+  if (!user) { mxSenderFail(key); enqueueMatrix(roomId, '🎳 KKK58 – Verknüpfung\nDieser Code ist unbekannt oder abgelaufen. Bitte in der App einen neuen Code erzeugen.'); return; }
   const other = mxidTakenBy(sender, user.id);
-  if (other) { delete user.matrixPending; flushDb(); enqueueMatrix(roomId, '🎳 KKk58 – Verknüpfung\nDeine Matrix-ID ist bereits mit einem anderen KKk58-Konto verknüpft. Entferne dort zuerst die Verknüpfung.'); return; }
+  if (other) { delete user.matrixPending; flushDb(); enqueueMatrix(roomId, '🎳 KKK58 – Verknüpfung\nDeine Matrix-ID ist bereits mit einem anderen KKK58-Konto verknüpft. Entferne dort zuerst die Verknüpfung.'); return; }
   const prevRoom = user.matrix && user.matrix.roomId;
   user.matrix = { roomId, mxid: sender, verified: true, linkedAt: now };
   // Neu verknüpft mit anderem Chat: den bisherigen Bot-Chat verlassen
-  if (prevRoom && prevRoom !== roomId) enqueueMatrixLeave(prevRoom, '🎳 KKk58 – Dein Konto ist jetzt mit einem anderen Chat verknüpft. Der Bot verlässt diesen Raum.', user.id);
+  if (prevRoom && prevRoom !== roomId) enqueueMatrixLeave(prevRoom, '🎳 KKK58 – Dein Konto ist jetzt mit einem anderen Chat verknüpft. Der Bot verlässt diesen Raum.', user.id);
   delete user.matrixPending;
   // Matrix-ID im Mitgliedsverzeichnis der zugeordneten Person eintragen (bei Änderung:
   // Einladung in den Vereinsraum wie beim manuellen Eintragen im Verzeichnis).
@@ -769,7 +769,7 @@ function handleMatrixInboxEntry(m) {
     db.version++; saveDb();
     broadcast({ v: db.version, op: { type: 'setRosterContact', id: r.id, fields: { mxid: sender } }, opId: null, by: user.username, log: e });
   } else flushDb();
-  enqueueMatrix(roomId, '🎳 KKk58 – Verknüpfung\n✓ Dieser Chat ist jetzt mit dem Konto „' + user.username + '" verknüpft. Login-Links kommen künftig hierher.');
+  enqueueMatrix(roomId, '🎳 KKK58 – Verknüpfung\n✓ Dieser Chat ist jetzt mit dem Konto „' + user.username + '" verknüpft. Login-Links kommen künftig hierher.');
   console.log('Matrix verknüpft:', user.username, sender, roomId);
 }
 function processMatrixInbox() {
@@ -978,7 +978,7 @@ function announcePoll(p) {
   const link = pollLink();
   const opts = p.kind === 'multi' ? ('\n' + p.options.map(o => '• ' + o.label).join('\n')) : '';
   const pub = pollPublicLink(p);
-  enqueueMatrix(clubRoom(), '🎳 KKk58 – Neue Abstimmung\n„' + p.question + '"' + opts + '\nLäuft bis ' + fmtDateMs(p.closesAt) + '. ' + pollHowTo(p) + (link ? ('\n' + link) : '') + (pub ? ('\nOhne Konto (z. B. für Gäste): ' + pub) : ''));
+  enqueueMatrix(clubRoom(), '🎳 KKK58 – Neue Abstimmung\n„' + p.question + '"' + opts + '\nLäuft bis ' + fmtDateMs(p.closesAt) + '. ' + pollHowTo(p) + (link ? ('\n' + link) : '') + (pub ? ('\nOhne Konto (z. B. für Gäste): ' + pub) : ''));
 }
 function pollNonVoters(p) { return db.users.filter(u => !(String(u.id) in p.votes)); }
 // Wöchentliche Erinnerung an offene Abstimmungen: in den Vereinsraum (mit offenen Namen)
@@ -993,10 +993,10 @@ function sendPollReminders() {
     if (missing.length === 0) continue;
     const link = pollLink();
     const names = missing.map(u => personNameOf(u) || u.username);
-    enqueueMatrix(clubRoom(), '🎳 KKk58 – Erinnerung Abstimmung\n„' + p.question + '" (läuft bis ' + fmtDateMs(p.closesAt) + ')\nEs fehlen noch: ' + names.join(', ') + (link ? ('\n' + link) : ''));
+    enqueueMatrix(clubRoom(), '🎳 KKK58 – Erinnerung Abstimmung\n„' + p.question + '" (läuft bis ' + fmtDateMs(p.closesAt) + ')\nEs fehlen noch: ' + names.join(', ') + (link ? ('\n' + link) : ''));
     for (const u of missing) {
       if (u.matrix && u.matrix.verified && u.matrix.roomId) {
-        enqueueMatrix(u.matrix.roomId, '🎳 KKk58 – Erinnerung\nDu hast noch nicht abgestimmt: „' + p.question + '" (bis ' + fmtDateMs(p.closesAt) + ').' + (link ? ('\n' + pollHowTo(p) + ' ' + link) : ''));
+        enqueueMatrix(u.matrix.roomId, '🎳 KKK58 – Erinnerung\nDu hast noch nicht abgestimmt: „' + p.question + '" (bis ' + fmtDateMs(p.closesAt) + ').' + (link ? ('\n' + pollHowTo(p) + ' ' + link) : ''));
       }
     }
     p.lastReminderAt = now; changed = true;
@@ -1024,7 +1024,7 @@ function normAccessReq(r) {
 function accessReqView(r) { return { id: r.id, name: r.name, contact: r.contact, pollQuestion: r.pollQuestion, at: r.at }; }
 function notifyAdminsAccessReq(r) {
   const link = pollLink();
-  const text = '🎳 KKk58 – Zugangsanfrage\n' + r.name + ' möchte ein eigenes Konto' + (r.pollQuestion ? ' (über die Abstimmung ' + quoteDe(r.pollQuestion) + ')' : '') + '.'
+  const text = '🎳 KKK58 – Zugangsanfrage\n' + r.name + ' möchte ein eigenes Konto' + (r.pollQuestion ? ' (über die Abstimmung ' + quoteDe(r.pollQuestion) + ')' : '') + '.'
     + (r.contact ? '\nMatrix-ID: ' + r.contact : '') + '\nAnlegen in der App unter „Login-Konten verwalten".' + (link ? '\n' + link : '');
   for (const u of db.users) if (u.role === 'admin' && u.matrix && u.matrix.verified && u.matrix.roomId) enqueueMatrix(u.matrix.roomId, text);
 }
@@ -1469,7 +1469,7 @@ function buildExportHtml() {
   const now = fmtDT(Date.now());
   const games = db.archive.slice().sort((a, b) => byGameDesc(b, a));
   let h = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">';
-  h += '<title>KKk58 – Archiv-Export</title><style>';
+  h += '<title>KKK58 – Archiv-Export</title><style>';
   h += 'body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#14202b;max-width:1000px;margin:0 auto;padding:24px 16px;line-height:1.4}';
   h += 'h1{color:#164f40;margin:0 0 2px} h2{color:#164f40;border-bottom:2px solid #1d6b57;padding-bottom:4px;margin:28px 0 10px} h3{margin:0 0 2px}';
   h += '.meta{color:#64727e;margin:0 0 6px} .sub{color:#64727e;font-size:.9em;margin:0 0 8px}';
@@ -1478,7 +1478,7 @@ function buildExportHtml() {
   h += 'tbody tr:nth-child(even){background:#f5f7f9} .game{margin:0 0 26px;page-break-inside:avoid} .kasse{font-weight:700;text-align:right;margin:2px 0} .note{color:#64727e;font-size:.9em;white-space:pre-wrap} ';
   h += '.sil{color:#5a6570;font-weight:700} .pmp{color:#7a541c;font-weight:700} .foot{color:#94a0aa;font-size:.8em;margin-top:30px;border-top:1px solid #dbe1e7;padding-top:8px}';
   h += '@media print{.game{page-break-inside:avoid}}</style></head><body>';
-  h += '<h1>KKk58 – Vereinsarchiv</h1>';
+  h += '<h1>KKK58 – Vereinsarchiv</h1>';
   h += '<p class="meta">Export vom ' + escHtml(now) + ' · ' + st.summary.games + ' Spiel' + (st.summary.games === 1 ? '' : 'e') + (span ? (' · Zeitraum ' + escHtml(span)) : '') + ' · Gesamtkasse ' + escHtml(euroS(st.summary.kasse)) + '</p>';
 
   const statsTable = s => {
@@ -1520,7 +1520,7 @@ function buildExportHtml() {
     if (g.note) h += '<p class="note"><b>Bemerkungen:</b> ' + escHtml(g.note) + '</p>';
     h += '</div>';
   });
-  h += '<p class="foot">KKk58 Vereinsdatenbank · automatisch erzeugter Export</p></body></html>';
+  h += '<p class="foot">KKK58 Vereinsdatenbank · automatisch erzeugter Export</p></body></html>';
   return h;
 }
 
@@ -1968,7 +1968,7 @@ function handle(req, res) {
           const m = createMagic(user.id); flushDb();
           const link = publicBase(req) + '/?mlogin=' + m.token;
           enqueueMatrix(user.matrix.roomId,
-            '🎳 KKk58 – Anmeldung\nDein Login-Link (5 Minuten gültig, einmal verwendbar):\n' + link +
+            '🎳 KKK58 – Anmeldung\nDein Login-Link (5 Minuten gültig, einmal verwendbar):\n' + link +
             '\nWenn du das nicht angefordert hast, ignoriere diese Nachricht.');
         }
       }
@@ -2044,7 +2044,7 @@ function handle(req, res) {
     if (!sameOrigin(req)) return send(res, 403, { error: 'bad origin' });
     const oldRoom = me.matrix && me.matrix.roomId;
     delete me.matrix; delete me.matrixPending; flushDb();
-    if (oldRoom) enqueueMatrixLeave(oldRoom, '🎳 KKk58 – Verknüpfung aufgehoben\nDieser Chat ist nicht mehr mit deinem KKk58-Konto verknüpft. Der Bot verlässt den Raum.', me.id);
+    if (oldRoom) enqueueMatrixLeave(oldRoom, '🎳 KKK58 – Verknüpfung aufgehoben\nDieser Chat ist nicht mehr mit deinem KKK58-Konto verknüpft. Der Bot verlässt den Raum.', me.id);
     return send(res, 200, { ok: true, matrix: null });
   }
   if (api === '/qr' && req.method === 'GET') {
@@ -2101,7 +2101,7 @@ function handle(req, res) {
   if (api === '/archive' && req.method === 'GET') return send(res, 200, { archive: db.archive.slice().sort(byGameDesc).map(archiveMeta) });
   if (api === '/export' && req.method === 'GET') {
     const z = n => String(n).padStart(2, '0'); const d = new Date();
-    const fname = 'KKk58-Archiv-' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '.html';
+    const fname = 'KKK58-Archiv-' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '.html';
     return send(res, 200, buildExportHtml(), { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + fname + '"', 'Cache-Control': 'no-store' });
   }
   if (api === '/db' && req.method === 'GET') {
@@ -2111,7 +2111,7 @@ function handle(req, res) {
     if (wantFull && !full) return send(res, 403, { error: 'Vollständige Sicherung nur für Admins' });
     const z = n => String(n).padStart(2, '0'); const d = new Date();
     const stamp = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
-    const fname = 'KKk58-Datenbank-' + stamp + (full ? '-voll' : '') + '.json';
+    const fname = 'KKK58-Datenbank-' + stamp + (full ? '-voll' : '') + '.json';
     return send(res, 200, buildDbExport(full, me), { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + fname + '"', 'Cache-Control': 'no-store' });
   }
 
@@ -2211,7 +2211,7 @@ function handle(req, res) {
   if (api === '/cash' && req.method === 'GET') { return send(res, 200, cashOverview(canCash(me.role))); }
   if (api === '/cash/gnucash' && req.method === 'GET') {
     const z = n => String(n).padStart(2, '0'); const d = new Date();
-    const fname = 'KKk58-Kasse-' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '.gnucash';
+    const fname = 'KKK58-Kasse-' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '.gnucash';
     return send(res, 200, buildGnuCash(), { 'Content-Type': 'application/x-gnucash', 'Content-Disposition': 'attachment; filename="' + fname + '"', 'Cache-Control': 'no-store' });
   }
   if (api === '/cash/payment' && req.method === 'POST') {
@@ -2405,7 +2405,7 @@ function bootstrapAdmin() {
 
 loadDb(); loadIndex(); bootstrapAdmin();
 const server = http.createServer((req, res) => { try { handle(req, res); } catch (e) { console.error(e); try { send(res, 500, { error: 'server error' }); } catch (_) {} } });
-server.listen(PORT, BIND, () => console.log('KKk58 läuft auf http://' + BIND + ':' + PORT + (BASE || '/')));
+server.listen(PORT, BIND, () => console.log('KKK58 läuft auf http://' + BIND + ':' + PORT + (BASE || '/')));
 // Wöchentliche Erinnerung an offene Abstimmungen: alle 6 h prüfen (feuert je Poll höchstens
 // einmal pro Woche), plus einmal kurz nach dem Start.
 setInterval(sendPollReminders, 6 * 3600 * 1000).unref();

@@ -1,5 +1,5 @@
 [Unit]
-Description=KKk58 Vereinsdatenbank (Anschreibliste)
+Description=KKK58 Vereinsdatenbank (Anschreibliste)
 After=network-online.target
 Wants=network-online.target
 
